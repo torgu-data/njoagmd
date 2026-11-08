@@ -1,0 +1,8 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+# The OAG source file is not committed; data-raw/download_source.R fetches it.
+data-raw/*.xlsx
+# LibreOffice lock files
+.~lock.*#

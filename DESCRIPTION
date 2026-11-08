@@ -1,0 +1,32 @@
+Package: njoagmd
+Type: Package
+Title: NJ OAG Major Discipline data package
+Version: 0.0.0.9000
+Authors@R: 
+    person("Tor", "Gunston", , "tor.gunston@protonmail.com", role = c("aut", "cre"))
+Description: This is a cleaned-up version of the NJ OAG Major Discipline data
+  available from https://www.njoag.gov/majordiscipline/: terminations,
+  demotions and suspensions of more than five days imposed on New Jersey law
+  enforcement officers from 2020-06-15 onward, with each agency resolved to
+  an njlea agency_id.
+License: CC0
+URL: https://github.com/tor-gu/njoagmd
+BugReports: https://github.com/tor-gu/njoagmd/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports: 
+    njlea (>= 0.1.0)
+Remotes: 
+    tor-gu/njlea
+Suggests: 
+    devtools,
+    dplyr (>= 1.1.0),
+    openssl,
+    readxl,
+    stringr,
+    testthat (>= 3.0.0),
+    usethis
+Depends: 
+    R (>= 4.1.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
