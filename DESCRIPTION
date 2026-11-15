@@ -1,7 +1,7 @@
 Package: njoagmd
 Type: Package
 Title: NJ OAG Major Discipline data package
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     person("Tor", "Gunston", , "tor.gunston@protonmail.com", role = c("aut", "cre"))
 Description: This is a cleaned-up version of the NJ OAG Major Discipline data
