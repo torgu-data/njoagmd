@@ -1,0 +1,431 @@
+---
+title: "NJ OAG Major Discipline data cleaning workbook"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{NJ OAG Major Discipline data cleaning workbook}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+```{r setup, message = FALSE}
+library(dplyr)
+library(stringr)
+```
+
+This workbook builds the `discipline` table from `major_discipline_raw`, the NJ Office of the
+Attorney General's Major Discipline file as published
+(<https://www.njoag.gov/majordiscipline/>). It is also the package's build script:
+`data-raw/build_and_save_data.R` extracts its code and saves the result. Every `stopifnot()`
+below stops the build when a new source file does something this workbook hasn't seen.
+
+Major discipline is a termination, a reduction in rank, or a suspension of more than five days,
+imposed on or after 2020-06-15. The source has one row per disciplinary action, as reported by
+each agency.
+
+## Set up
+
+`major_discipline_raw` holds every cell of the source file exactly as published, as text, after
+`source_row`, the row number in the file (the first data row is 1).
+
+```{r}
+raw <- njoagmd::major_discipline_raw
+dim(raw)
+```
+
+## Pre-validation
+
+The columns we expect, in order:
+
+```{r}
+raw_names <- c(
+  "source_row",
+  "Year", "County", "Agency", "Rank", "First Name", "Last Name",
+  "Terminated", "Demoted", "Suspended", "# Days Suspended",
+  "Resigned, retired, transferred, or separated while IA Pending",
+  "Specify other sanction type, if applicable",
+  "Sustained charge(s) -- 2021 and later",
+  "Description"
+)
+stopifnot(identical(names(raw), raw_names))
+source_cols <- raw_names[-1]
+stopifnot(identical(raw$source_row, seq_len(nrow(raw))))
+```
+
+Fields that are always filled in:
+
+```{r}
+stopifnot(
+  all(str_detect(raw$Year, "^20[0-9]{2}$")),
+  !anyNA(raw$County), !anyNA(raw$Agency), !anyNA(raw$Rank),
+  !anyNA(raw$`First Name`), !anyNA(raw$`Last Name`), !anyNA(raw$Description)
+)
+```
+
+The values of the coded fields. A new value stops the build here, so that no recode below turns
+it into `NA` unnoticed.
+
+```{r}
+yes_no_cols <- c(
+  "Terminated", "Demoted", "Suspended",
+  "Resigned, retired, transferred, or separated while IA Pending"
+)
+for (col in yes_no_cols) {
+  stopifnot(all(raw[[col]] %in% c("Yes", "No", NA)))
+}
+stopifnot(all(
+  is.na(raw$`# Days Suspended`) | str_detect(raw$`# Days Suspended`, "^[0-9]+$")
+))
+
+other_sanction_levels <- c(
+  "Job forfeiture pursuant to N.J.S.A. 2C:51-2(d).",
+  "Loss of time",
+  "Monetary fine or loss of pay",
+  "Oral reprimand or performance notice",
+  "Training, coaching, or counseling",
+  "Written reprimand or written warning"
+)
+stopifnot(all(
+  raw$`Specify other sanction type, if applicable` %in%
+    c(other_sanction_levels, "Training coaching or counseling", "NA", NA)
+))
+```
+
+Three fields weren't collected in the early years. They must be empty there:
+
+```{r}
+year <- as.integer(raw$Year)
+stopifnot(
+  all(is.na(raw$`Sustained charge(s) -- 2021 and later`[year == 2020])),
+  all(is.na(raw$`Resigned, retired, transferred, or separated while IA Pending`[year <= 2022])),
+  all(is.na(raw$`Specify other sanction type, if applicable`[year <= 2022]))
+)
+```
+
+## Agencies
+
+The source names each agency by county and name, with spellings that vary between years. Every
+spelling resolves to an [njlea](https://github.com/tor-gu/njlea) `agency_id` through njlea's
+alias source `njoag-major-discipline`. `strict = TRUE` stops the build on a spelling njlea
+doesn't know. The fix for that belongs in njlea, as a new alias, not here.
+
+```{r}
+md <- raw |>
+  mutate(
+    year = as.integer(Year),
+    agency_id = njlea::resolve_agency(
+      "njoag-major-discipline", County, Agency,
+      year = year, strict = TRUE
+    )
+  )
+stopifnot(!anyNA(md$agency_id))
+```
+
+`discipline` keeps only `agency_id` and `year`. For names, join with `get_agencies(year)`. The
+source's own spellings stay in `major_discipline_raw`.
+
+## Text cleaning
+
+The charges and the descriptions share one cleaning function. It changes whitespace and encoding
+only, never words:
+
+* Windows line breaks (CRLF) become `\n`. Line breaks are kept: in the charges they usually
+  separate one charge from the next.
+* Tabs and non-breaking spaces become spaces.
+* Each line is trimmed, runs of spaces inside it collapse to one, and blank lines are dropped.
+* The mis-encoded apostrophe `€™` becomes `’`.
+
+```{r}
+clean_text <- function(x) {
+  x <- str_replace_all(x, "\r\n?", "\n")
+  x <- str_replace_all(x, "[\t ]", " ")
+  x <- str_replace_all(x, fixed("€™"), "’")
+  vapply(x, function(s) {
+    if (is.na(s)) {
+      return(NA_character_)
+    }
+    lines <- str_squish(str_split_1(s, "\n"))
+    paste(lines[lines != ""], collapse = "\n")
+  }, character(1), USE.NAMES = FALSE)
+}
+```
+
+## Fields
+
+### Rank
+
+`officer_rank` is the rank as published: 110 spellings, with abbreviations (`Sgt`, `Sgt.`,
+`SGT`), typos and agency-specific grades. Only the ends are trimmed (one value has a leading
+space). There is no grouping yet.
+
+```{r}
+md <- md |> mutate(officer_rank = str_trim(Rank))
+```
+
+### Names
+
+Names are as published: case, middle initials and suffixes are kept. Runs of spaces collapse to
+one. There is no officer ID in the source, so the same officer can be spelled differently across
+rows (capitalization, a suffix on one row only).
+
+```{r}
+md <- md |>
+  mutate(
+    officer_first_name = str_squish(`First Name`),
+    officer_last_name = str_squish(`Last Name`)
+  )
+stopifnot(all(md$officer_first_name != ""), all(md$officer_last_name != ""))
+```
+
+### Outcome flags
+
+`Terminated`, `Demoted`, `Suspended` and `Resigned, retired, transferred, or separated while IA
+Pending` become logical: `Yes` is `TRUE`, `No` is `FALSE`, and a blank is `NA` ("not reported",
+per OAG's data notes). Nothing is filled in from other columns or from the description.
+
+```{r}
+yes_no <- function(x) {
+  stopifnot(all(x %in% c("Yes", "No", NA)))
+  x == "Yes"
+}
+md <- md |>
+  mutate(
+    terminated = yes_no(Terminated),
+    demoted = yes_no(Demoted),
+    suspended = yes_no(Suspended),
+    separated_ia_pending =
+      yes_no(`Resigned, retired, transferred, or separated while IA Pending`)
+  )
+```
+
+Blanks cluster by agency and year. The separation question wasn't collected before 2023:
+
+```{r purl = FALSE}
+table(year = md$year, separated_ia_pending = md$separated_ia_pending, useNA = "ifany")
+```
+
+### Days suspended
+
+`days_suspended` is the number as published. A few combinations look odd but are kept: a
+suspension of 0 days on a termination, days on a row with `suspended` `FALSE`, suspensions of 1
+to 5 days (minor suspensions that add up to major discipline), and suspensions of more than a
+year (pending a criminal case). In 2020 and 2021, 0 can mean "not reported".
+
+```{r}
+md <- md |> mutate(days_suspended = as.integer(`# Days Suspended`))
+stopifnot(all(md$days_suspended >= 0, na.rm = TRUE))
+```
+
+### Other sanction
+
+`other_sanction` is a factor with OAG's six labels. One label appears in two spellings, which are
+merged. The literal text `"NA"` and blanks both become `NA`: which of the two a row has depends
+on the agency and year, not on its meaning.
+
+```{r}
+md <- md |>
+  mutate(
+    other_sanction = `Specify other sanction type, if applicable`,
+    other_sanction = case_when(
+      other_sanction == "Training coaching or counseling" ~ "Training, coaching, or counseling",
+      other_sanction == "NA" ~ NA_character_,
+      .default = other_sanction
+    ),
+    other_sanction = factor(other_sanction, levels = other_sanction_levels)
+  )
+stopifnot(identical(
+  is.na(md$other_sanction),
+  md$`Specify other sanction type, if applicable` %in% c("NA", NA)
+))
+```
+
+### Sustained charges
+
+The charges are free text as the agency submitted them, with no case folding. The placeholders
+`Not provided` and `N/A` become `NA`. `None` is kept: on those rows no administrative charge was
+sustained. Charges weren't collected for 2020.
+
+```{r}
+md <- md |>
+  mutate(
+    sustained_charges = clean_text(`Sustained charge(s) -- 2021 and later`),
+    sustained_charges = if_else(
+      sustained_charges %in% c("Not provided", "N/A"), NA_character_, sustained_charges
+    )
+  )
+```
+
+### Description
+
+In a few rows from NJ DOC's 2020 report, `--` stands for every space
+(`responded to--a--residence--on--July--24`). Rows with three or more `--` between word
+characters are those rows: there, every `--` becomes a space. Everywhere else `--` is a real dash
+and is kept. Then the description gets the same text cleaning as the charges.
+
+```{r}
+dash_spaced <- str_count(md$Description, "(?<=\\w)--(?=\\w)") >= 3
+md |>
+  filter(dash_spaced) |>
+  count(year, agency_id)
+stopifnot(
+  sum(dash_spaced) == 4,
+  all(md$year[dash_spaced] == 2020),
+  all(md$agency_id[dash_spaced] == "NJLEA0529")
+)
+md <- md |>
+  mutate(
+    description = if_else(dash_spaced, str_replace_all(Description, fixed("--"), " "), Description),
+    description = clean_text(description)
+  )
+```
+
+The descriptions are otherwise as published. In some, OAG replaced "you" with "the officer"
+mechanically, leaving text such as `The officerfailed`, `the officer r post` ("your post") and
+`the officer rself`. Some others still say "you". These are left as they are.
+
+## Exact duplicates
+
+Ten pairs of rows are identical in all 14 source columns. Some are almost certainly copies, but
+some could be real repeats, so both rows are kept and the second of each pair (in source order)
+is flagged `duplicate_row`. Use `filter(!duplicate_row)` to drop the copies.
+
+```{r}
+md <- md |> mutate(duplicate_row = duplicated(raw[source_cols]))
+md |>
+  filter(duplicate_row) |>
+  count(year)
+stopifnot(
+  sum(md$duplicate_row) == 10,
+  !any(duplicated(raw[source_cols]) & duplicated(raw[source_cols], fromLast = TRUE))
+)
+```
+
+## One charge per row
+
+Some agencies reported one officer's single disciplinary action on several rows, one charge per
+row. These rows have the same year, agency and name, the same description and outcome, a
+different charge on every row, and a day count on at most one row. The 2021 per-year file shows
+it: there each officer's rows are listed together, with the days on the first row and blanks on
+the others. The combined file changed those blanks to 0.
+
+Each such group becomes one row. The charges are joined in source order with `"; "`, the one day
+count is kept (0 if there is none), and `source_row` is the group's first row.
+`major_discipline_raw` keeps every source row.
+
+```{r}
+group_cols <- c("year", "County", "Agency", "First Name", "Last Name")
+same_cols <- c(
+  "Description", "Terminated", "Demoted", "Suspended",
+  "Resigned, retired, transferred, or separated while IA Pending",
+  "Specify other sanction type, if applicable"
+)
+md <- md |>
+  group_by(across(all_of(group_cols))) |>
+  mutate(
+    charge_per_row = n() > 1 &
+      all(vapply(across(all_of(same_cols)), n_distinct, integer(1)) == 1) &
+      !anyNA(sustained_charges) &
+      n_distinct(sustained_charges) == n() &
+      sum(days_suspended > 0, na.rm = TRUE) <= 1,
+    group_first_row = min(source_row)
+  ) |>
+  ungroup()
+```
+
+There are 18 such rows in 7 groups: six officers from Jersey City PD in 2021 (all 16 of its rows
+that year), and one from NJ DOC in 2024, whose charge was stated both as an internal code and as
+an N.J.A.C. citation.
+
+```{r}
+merged <- md |> filter(charge_per_row)
+merged |>
+  distinct(year, agency_id, group_first_row, .keep_all = FALSE) |>
+  count(year, agency_id)
+stopifnot(
+  nrow(merged) == 18,
+  n_distinct(merged$group_first_row) == 7,
+  identical(
+    merged |> distinct(year, agency_id, group_first_row) |> count(year, agency_id) |>
+      as.data.frame(),
+    data.frame(year = c(2021L, 2024L), agency_id = c("NJLEA0237", "NJLEA0529"), n = c(6L, 1L))
+  ),
+  !any(merged$duplicate_row)
+)
+```
+
+A near miss is left alone: Bergen County Sheriff's Office 2022, one officer on two rows with the
+same description, overlapping but different lists of charges, and 20 and 10 days, which looks
+like two suspensions.
+
+```{r}
+merged_rows <- merged |>
+  group_by(group_first_row) |>
+  arrange(source_row, .by_group = TRUE) |>
+  summarize(
+    sustained_charges = paste(sustained_charges, collapse = "; "),
+    days_suspended = if (all(is.na(days_suspended))) NA_integer_ else
+      max(days_suspended, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  rename(source_row = group_first_row)
+
+discipline_cols <- c(
+  "source_row", "year", "agency_id", "officer_rank",
+  "officer_first_name", "officer_last_name",
+  "terminated", "demoted", "suspended", "days_suspended", "separated_ia_pending",
+  "other_sanction", "sustained_charges", "description", "duplicate_row"
+)
+discipline <- md |>
+  filter(!charge_per_row | source_row == group_first_row) |>
+  rows_update(merged_rows, by = "source_row") |>
+  select(all_of(discipline_cols)) |>
+  arrange(source_row)
+```
+
+## Final checks
+
+```{r}
+stopifnot(
+  nrow(discipline) == nrow(raw) - (nrow(merged) - n_distinct(merged$group_first_row)),
+  !anyDuplicated(discipline$source_row),
+  all(discipline$source_row %in% raw$source_row),
+  identical(names(discipline), discipline_cols)
+)
+```
+
+Every agency-year in the data is a year in which njlea says the agency existed:
+
+```{r}
+njlea::check_agency_years(discipline$agency_id, discipline$year)
+```
+
+Every agency with a spelling from this source appears in the data:
+
+```{r}
+md_agencies <- njlea::agency_alias |>
+  filter(source == "njoag-major-discipline") |>
+  distinct(agency_id)
+stopifnot(all(md_agencies$agency_id %in% discipline$agency_id))
+```
+
+No text has a Windows line break, a tab, a non-breaking space, a double space, or the
+mis-encoded apostrophe left:
+
+```{r}
+for (col in c("sustained_charges", "description")) {
+  stopifnot(!any(str_detect(discipline[[col]], "[\r\t ]|  |€™"), na.rm = TRUE))
+}
+```
+
+## Result
+
+```{r purl = FALSE}
+glimpse(discipline)
+```
+
+```{r purl = FALSE}
+discipline |> count(year)
+```

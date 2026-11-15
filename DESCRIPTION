@@ -21,12 +21,18 @@ Remotes:
 Suggests: 
     devtools,
     dplyr (>= 1.1.0),
+    knitr,
     openssl,
     readxl,
-    stringr,
+    rmarkdown,
+    stringr (>= 1.5.0),
     testthat (>= 3.0.0),
+    tibble,
     usethis
 Depends: 
     R (>= 4.1.0)
 Config/testthat/edition: 3
+LazyData: true
+LazyDataCompression: xz
+VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.1
