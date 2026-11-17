@@ -108,7 +108,7 @@ stopifnot(
 ## Agencies
 
 The source names each agency by county and name, with spellings that vary between years. Every
-spelling resolves to an [njlea](https://github.com/tor-gu/njlea) `agency_id` through njlea's
+spelling resolves to an [njlea](https://github.com/torgu-data/njlea) `agency_id` through njlea's
 alias source `njoag-major-discipline`. `strict = TRUE` stops the build on a spelling njlea
 doesn't know. The fix for that belongs in njlea, as a new alias, not here.
 

@@ -34,7 +34,7 @@
 #'
 #'  \item{year}{The year of the report. Column \code{Year}.}
 #'
-#'  \item{agency_id}{The agency's \href{https://github.com/tor-gu/njlea}{njlea} ID, e.g.
+#'  \item{agency_id}{The agency's \href{https://github.com/torgu-data/njlea}{njlea} ID, e.g.
 #'  \code{"NJLEA0237"}. Use it with \code{\link[njlea:get_agencies]{get_agencies()}} and
 #'  \code{\link[njlea:get_agency_municipalities]{get_agency_municipalities()}}, and to join with
 #'  other NJ law enforcement datasets such as njoaguof and njoagleod. Derived from columns

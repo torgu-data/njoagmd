@@ -5,7 +5,7 @@
 
 <!-- badges: start -->
 
-[![R-CMD-check](https://github.com/tor-gu/njoagmd/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tor-gu/njoagmd/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/torgu-data/njoagmd/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/torgu-data/njoagmd/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 This is a cleaned-up version of the NJ OAG Major Discipline data,
@@ -19,7 +19,7 @@ General.
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("tor-gu/njoagmd")
+remotes::install_github("torgu-data/njoagmd")
 ```
 
 ## Dataset Overview
@@ -35,17 +35,17 @@ contains two tables.
 - `major_discipline_raw` The source file exactly as published, as text.
 
 The tables identify agencies by `agency_id`, a stable identifier from
-the [`njlea`](https://github.com/tor-gu/njlea) registry of NJ law
+the [`njlea`](https://github.com/torgu-data/njlea) registry of NJ law
 enforcement agencies. The same `agency_id` is used by
-[`njoaguof`](https://github.com/tor-gu/njoaguof) (use of force) and
-[`njoagleod`](https://github.com/tor-gu/njoagleod) (officer diversity).
+[`njoaguof`](https://github.com/torgu-data/njoaguof) (use of force) and
+[`njoagleod`](https://github.com/torgu-data/njoagleod) (officer diversity).
 This package re-exports njlea’s functions for looking agencies up:
 
 - `get_agencies(year)` The agencies in a year, with their names as of
   that year, county, level and function.
 - `get_agency_municipalities(year)` The municipalities each agency
   serves, identified as in the
-  [`njmunicipalities`](https://github.com/tor-gu/njmunicipalities)
+  [`njmunicipalities`](https://github.com/torgu-data/njmunicipalities)
   package.
 - `find_agency(pattern)` Search agency names and every source spelling.
 

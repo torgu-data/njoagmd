@@ -11,8 +11,8 @@ This is a cleaned-up version of the NJ OAG Major Discipline data available from 
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/tor-gu/njoagmd}
-  \item Report bugs at \url{https://github.com/tor-gu/njoagmd/issues}
+  \item \url{https://github.com/torgu-data/njoagmd}
+  \item Report bugs at \url{https://github.com/torgu-data/njoagmd/issues}
 }
 
 }

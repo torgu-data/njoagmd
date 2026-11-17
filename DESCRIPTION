@@ -10,14 +10,14 @@ Description: This is a cleaned-up version of the NJ OAG Major Discipline data
   enforcement officers from 2020-06-15 onward, with each agency resolved to
   an njlea agency_id.
 License: CC0
-URL: https://github.com/tor-gu/njoagmd
-BugReports: https://github.com/tor-gu/njoagmd/issues
+URL: https://github.com/torgu-data/njoagmd
+BugReports: https://github.com/torgu-data/njoagmd/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports: 
     njlea (>= 0.1.0)
 Remotes: 
-    tor-gu/njlea
+    torgu-data/njlea
 Suggests: 
     devtools,
     dplyr (>= 1.1.0),
