@@ -274,3 +274,255 @@ for (col in c("sustained_charges", "description")) {
   stopifnot(!any(str_detect(discipline[[col]], "[\r\t ]|  |€™"), na.rm = TRUE))
 }
 
+
+## -----------------------------------------------------------------------------
+njac_causes <- tribble(
+  ~njac_number, ~label,
+  1L, "Incompetency, inefficiency or failure to perform duties",
+  2L, "Insubordination",
+  3L, "Inability to perform duties",
+  4L, "Chronic or excessive absenteeism or lateness",
+  5L, "Conviction of a crime",
+  6L, "Conduct unbecoming a public employee",
+  7L, "Neglect of duty",
+  8L, "Misuse of public property, including motor vehicles",
+  9L, "Discrimination that affects equal employment opportunity, including sexual harassment",
+  10L, "Violation of federal drug and alcohol rules for commercial motor vehicle operators",
+  11L, "Violation of New Jersey residency requirements",
+  12L, "Other sufficient cause"
+)
+
+
+## -----------------------------------------------------------------------------
+agree_key <- c(
+  "incompeten|incompetancy|inefficien|ineffiency|failure to (perform|preform|perfom)",
+  "insubordinat",
+  "(in)?abilit(y|ies) to perf",
+  "chronic|absenteeism|lateness|attendance",
+  "conviction",
+  "conduct unbecom|unbecoming conduct|conducting unbecoming",
+  "neglect",
+  "misuse",
+  "discriminat|harass",
+  "violation of federal|federal regulations|drug|alcohol",
+  "residen(cy|ce)",
+  "other suff?ic?i?e?n?t|sufficient cause"
+)
+name_key <- c(
+  "incompeten(cy|ce)|incompetancy|failure to perform",
+  "insubordination",
+  "(in)?ability to perform duties",
+  "chronic or excessive absenteeism",
+  "conviction of a crime",
+  "conduct unbecoming|conducting unbecoming",
+  "neglect of duty",
+  "misuse of public property",
+  "discrimination that (affects|effects)",
+  "violation of federal regulations",
+  "violation of new jersey residency",
+  "other sufficient"
+)
+wording <- c(
+  paste0(
+    "(incompeten(cey|cy|ce|t)|incompetancy)( ?,)?( or)? (ineff?i?ci?en(cy|t)|ineffiency)( ?,)?( or)?",
+    "( failure to (perform|preform|perfom)( his| her| their)? dut(y|ies))?",
+    "|failure to (perform|preform|perfom)( his| her| their)? dut(y|ies)",
+    "|(inefficiency|ineffiency) or incompeten(cy|ce)|incompeten(cy|ce)|incompetancy"
+  ),
+  "insubordination",
+  "(in)?abilit(y|ies) to perfo?r?m( his| her| their)? dut(y|ies)",
+  paste0(
+    "chronic (or |and )?excessive absenteeism( (or|and) lateness)?",
+    "|chronic (absenteeism|lateness)( or (absenteeism|lateness))?|excessive absenteeism",
+    "|attendance|absenteeism"
+  ),
+  "conviction of a crime",
+  paste0(
+    "conduct unbecom(ing|mig)( of)?( an?| and)?( (public|publice))? (employee|emloyee|employe)",
+    "|conducting unbecoming( a public employee)?|conduct unbecom(ing|mig)|unbecoming conduct"
+  ),
+  "neglect( of)? duty",
+  "misuse of public property(,? (including|include|includiing) motor vehicles)?",
+  paste0(
+    "discrimination that (affects|effects) equal employment opportunity",
+    "( \\(as defined in n\\.?j\\.?a\\.?c\\.? 4a: ?7-1\\.1\\))?",
+    "(,? including (racial and )?sexual harassment)?"
+  ),
+  "violation of federal regulations concerning drug and alcohol use[a-z ,]*",
+  "violation of new jersey residency requirements[a-z0-9 .,]*",
+  "other suff?ic?i?e?n?t?[- ]?(causes?)?"
+)
+
+anchor <- "(n\\.? ?j\\.? ?a\\.? ?c\\.? ?)?4-?a ?:? ?2 ?[-.] ?2 ?\\. ?3(?!\\d)"
+after_anchor <- paste0(
+  "^ ?[,:]? ?(\\( ?2?a ?\\)|a(?=[ (:,\\d]))? ?[:.,\\-–]? ?",
+  "(general (caus?u?es?|casues)\\.?)? ?[:.,\\-–]? ?",
+  "(an employee may be subject to discipline for:?)?"
+)
+separator <- "^[ ,;/&.:)\\-–]*((and|&) )?"
+cause_number <- paste0(
+  "^(\\(a\\) ?)?\\(?(\\d{1,2})\\)?(?![\\d])(?![.:]\\d) ?[.)\\-–:]* ?",
+  "(general causes? ?[-–:]? ?)?((for|entitled) )?"
+)
+other_code <- "^(hrb|84-17|as amended|h-?r:? ?19\\.7|[a-e]\\.? ?\\d{1,2}[a-z]? ?[:\\-–.])"
+# A number written before a cause's name, as in "6. Conduct unbecoming a public employee".
+numbered_item <- paste0(
+  "(?:^|[ ;,/])\\(?(\\d{1,2}) ?[.)]\\)?\\.? ?(", paste(agree_key, collapse = "|"), ")"
+)
+
+which_cause <- function(s, keys) {
+  hit <- which(str_detect(s, paste0("^(", keys, ")")))
+  if (length(hit)) hit[1] else NA_integer_
+}
+skip_wording <- function(s, k) {
+  m <- str_extract(s, paste0("^(", wording[k], ")"))
+  if (is.na(m)) m <- str_extract(s, paste0("^(", agree_key[k], ")"))
+  substring(s, nchar(m) + 1)
+}
+
+# One citation's list. `seg` is the text after the citation, up to the next one. Returns the
+# causes, any number whose name names a different cause, and the text after the list.
+read_citation <- function(seg) {
+  seg <- sub(after_anchor, "", seg, perl = TRUE)
+  causes <- integer(0)
+  disagree <- character(0)
+  repeat {
+    seg <- sub(separator, "", seg, perl = TRUE)
+    if (!nchar(seg) || grepl(other_code, seg, perl = TRUE)) break
+    m <- str_match(seg, cause_number)
+    if (!is.na(m[1, 1])) {
+      n <- as.integer(m[1, 3])
+      if (n < 1 || n > 12) break
+      seg <- substring(seg, nchar(m[1, 1]) + 1)
+      k <- which_cause(seg, agree_key)
+      if (!is.na(k)) {
+        if (k != n) disagree <- c(disagree, paste(n, k))
+        seg <- skip_wording(seg, k)
+      }
+      causes <- c(causes, n)
+      next
+    }
+    name <- sub("^\\( ?(?=[a-z])", "", seg, perl = TRUE)
+    k <- which_cause(name, name_key)
+    if (is.na(k)) break
+    causes <- c(causes, k)
+    seg <- skip_wording(name, k)
+  }
+  list(causes = causes, disagree = disagree, rest = seg)
+}
+
+
+## -----------------------------------------------------------------------------
+quirks <- tribble(
+  ~agency_id,  ~pattern,                                                    ~replacement,
+  "NJLEA0023", "\\b11(?= ?[–\\-.)]* ?other suff)",                          "12",
+  "NJLEA0431", "2 ?\\. ?3 ?\\(a\\) ?\\d{1,2}\\.\\d",                        NA,
+  "NJLEA0177", "(?<=\\(a\\):) ?[ivx]+\\. [a-z][a-z ]*?(?= \\(\\d{1,2}\\))", "",
+  "NJLEA0529", "\\(60(?= conduct unbecoming)",                              "(6)",
+  "NJLEA0539", "\\b8\\. ?(?=conduct unbecoming a public employee)",         ""
+)
+
+charges <- discipline |>
+  filter(!is.na(sustained_charges)) |>
+  transmute(source_row, agency_id, text = str_squish(str_to_lower(sustained_charges)))
+
+quirk_hits <- vapply(quirks$pattern, \(p) str_detect(charges$text, regex(p)), logical(nrow(charges)))
+quirks |> mutate(cells = colSums(quirk_hits)) |> select(agency_id, cells)
+stopifnot(
+  !any(quirk_hits & outer(charges$agency_id, quirks$agency_id, `!=`)),
+  all(colSums(quirk_hits) > 0)
+)
+for (i in which(!is.na(quirks$replacement))) {
+  at <- charges$agency_id == quirks$agency_id[i]
+  charges$text[at] <- str_replace_all(charges$text[at], regex(quirks$pattern[i]), quirks$replacement[i])
+}
+
+
+## -----------------------------------------------------------------------------
+numbered_accept <- c("NJLEA0539", "NJLEA0094")
+numbered_ignore <- c(
+  "NJLEA0529", "NJLEA0275", "NJLEA0335", "NJLEA0453", "NJLEA0447", "NJLEA0163"
+)
+
+
+## -----------------------------------------------------------------------------
+read_charge <- function(s) {
+  loc <- str_locate_all(s, regex(anchor))[[1]]
+  out <- list(cited = integer(0), disagree = character(0), leftover = character(0),
+              empty = 0L, numbered = integer(0), numbered_bad = character(0))
+  uncited <- s
+  if (nrow(loc)) {
+    for (j in seq_len(nrow(loc))) {
+      end <- if (j < nrow(loc)) loc[j + 1, 1] - 1 else nchar(s)
+      r <- read_citation(substr(s, loc[j, 2] + 1, end))
+      out$cited <- c(out$cited, r$causes)
+      out$disagree <- c(out$disagree, r$disagree)
+      out$empty <- out$empty + (length(r$causes) == 0)
+      left <- str_match_all(paste0(" ", r$rest), numbered_item)[[1]]
+      for (q in seq_len(nrow(left))) {
+        if (identical(which_cause(left[q, 3], agree_key), as.integer(left[q, 2]))) {
+          out$leftover <- c(out$leftover, left[q, 1])
+        }
+      }
+    }
+    uncited <- substr(s, 1, loc[1, 1] - 1)
+  }
+  m <- str_match_all(uncited, numbered_item)[[1]]
+  for (q in seq_len(nrow(m))) {
+    n <- as.integer(m[q, 2])
+    out$numbered <- c(out$numbered, n)
+    if (!identical(which_cause(m[q, 3], agree_key), n)) {
+      out$numbered_bad <- c(out$numbered_bad, m[q, 1])
+    }
+  }
+  out
+}
+parsed <- lapply(charges$text, read_charge)
+field <- function(name) lapply(parsed, `[[`, name)
+has_numbered <- lengths(field("numbered")) > 0
+accept <- charges$agency_id %in% numbered_accept
+stopifnot(
+  all(lengths(field("disagree")) == 0),
+  all(lengths(field("leftover")) == 0),
+  all(charges$agency_id[has_numbered] %in% c(numbered_accept, numbered_ignore)),
+  all(lengths(field("numbered_bad")[accept]) == 0)
+)
+
+
+## -----------------------------------------------------------------------------
+charges |>
+  mutate(empty = unlist(field("empty"))) |>
+  filter(empty > 0) |>
+  count(agency_id, wt = empty, name = "citations")
+stopifnot(sum(unlist(field("empty"))) == 17)
+
+
+## -----------------------------------------------------------------------------
+causes <- Map(
+  \(cited, numbered, accepted) sort(unique(c(cited, if (accepted) numbered))),
+  field("cited"), field("numbered"), accept
+)
+discipline_njac_cause <- tibble(
+  source_row = rep(charges$source_row, lengths(causes)),
+  njac_number = unlist(causes)
+)
+residency <- str_detect(
+  charges$text[match(discipline_njac_cause$source_row, charges$source_row)],
+  "residen(cy|ce) req"
+)
+stopifnot(!any(discipline_njac_cause$njac_number == 11 & !residency))
+discipline_njac_cause <- discipline_njac_cause |>
+  mutate(njac_cause = factor(njac_causes$label[njac_number], levels = njac_causes$label)) |>
+  select(source_row, njac_cause) |>
+  arrange(source_row, njac_cause)
+
+
+## -----------------------------------------------------------------------------
+cause_counts <- discipline_njac_cause |> count(njac_cause, .drop = FALSE)
+cause_counts
+stopifnot(
+  identical(cause_counts$n, c(79L, 16L, 35L, 92L, 0L, 253L, 109L, 7L, 1L, 0L, 0L, 415L)),
+  !anyDuplicated(discipline_njac_cause),
+  all(discipline_njac_cause$source_row %in% discipline$source_row)
+)
+

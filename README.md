@@ -25,21 +25,25 @@ remotes::install_github("torgu-data/njoagmd")
 ## Dataset Overview
 
 This package is built from OAG’s combined file covering 2020 to 2025. It
-contains two tables.
+contains three tables.
 
 - `discipline` One row per disciplinary action: the year, the agency,
   the officer’s rank and name, the outcome (terminated, demoted,
   suspended and for how long, separated while an internal affairs
   investigation was pending, other sanctions), the sustained charges,
   and OAG’s description.
+- `discipline_njac_cause` Where an action’s charges cite N.J.A.C.
+  4A:2-2.3(a), the general causes for discipline they cite, one row per
+  action and cause. Most actions cite none.
 - `major_discipline_raw` The source file exactly as published, as text.
 
 The tables identify agencies by `agency_id`, a stable identifier from
 the [`njlea`](https://github.com/torgu-data/njlea) registry of NJ law
 enforcement agencies. The same `agency_id` is used by
 [`njoaguof`](https://github.com/torgu-data/njoaguof) (use of force) and
-[`njoagleod`](https://github.com/torgu-data/njoagleod) (officer diversity).
-This package re-exports njlea’s functions for looking agencies up:
+[`njoagleod`](https://github.com/torgu-data/njoagleod) (officer
+diversity). This package re-exports njlea’s functions for looking
+agencies up:
 
 - `get_agencies(year)` The agencies in a year, with their names as of
   that year, county, level and function.
@@ -150,6 +154,28 @@ actions |>
 #> 7 Job forfeiture pursuant to N.J.S.A. 2C:51-2(d).     1
 ```
 
+The causes cited under N.J.A.C. 4A:2-2.3(a), from
+`discipline_njac_cause`. An action can cite several. Actions whose
+charges cite none (most of them) have no rows there:
+
+``` r
+actions |>
+  inner_join(discipline_njac_cause, by = "source_row") |>
+  count(njac_cause, name = "actions", sort = TRUE)
+#> # A tibble: 9 × 2
+#>   njac_cause                                                                            actions
+#>   <fct>                                                                                   <int>
+#> 1 Other sufficient cause                                                                    415
+#> 2 Conduct unbecoming a public employee                                                      253
+#> 3 Neglect of duty                                                                           109
+#> 4 Chronic or excessive absenteeism or lateness                                               92
+#> 5 Incompetency, inefficiency or failure to perform duties                                    79
+#> 6 Inability to perform duties                                                                35
+#> 7 Insubordination                                                                            16
+#> 8 Misuse of public property, including motor vehicles                                         7
+#> 9 Discrimination that affects equal employment opportunity, including sexual harassment       1
+```
+
 ## Notes
 
 The cleaning is described step by step in the package vignette,
@@ -182,8 +208,15 @@ the build script. Where `discipline` differs from the source:
   descriptions read oddly because OAG replaced “you” with “the officer”
   mechanically (`The   officerfailed`, `the officer r post`); they are
   left as published.
-- **Charges are are unsplit lists**. Parsing and splitting this list is a planned enhancement.
+- **Charges** are kept as text in `sustained_charges`.
+  `discipline_njac_cause` reads only the N.J.A.C. 4A:2-2.3 citations in
+  them (and the numbered lists of two agencies that write the
+  regulation’s list without citing it), not the wording alone, since
+  agencies use the same words for their own rules. A table of charges
+  grouped into categories is planned.
 - **Agencies** are resolved to njlea’s `agency_id` from the source’s
   county and agency name. The source’s spellings are in
   `major_discipline_raw`, joined on `source_row`.
 
+The source file names the officers, and so does this package, as OAG
+publishes them.
