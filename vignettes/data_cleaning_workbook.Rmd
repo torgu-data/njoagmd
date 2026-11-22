@@ -19,7 +19,7 @@ library(stringr)
 This workbook builds the `discipline` table from `major_discipline_raw`, the NJ Office of the
 Attorney General's Major Discipline file as published
 (<https://www.njoag.gov/majordiscipline/>), and from its charges the `discipline_njac_cause`
-table. It is also the package's build script: `data-raw/build_and_save_data.R` extracts its
+and `discipline_charge_category` tables. It is also the package's build script: `data-raw/build_and_save_data.R` extracts its
 code and saves the results. Every `stopifnot()`
 below stops the build when a new source file does something this workbook hasn't seen.
 
@@ -748,11 +748,613 @@ stopifnot(
 )
 ```
 
+## Charge categories
+
+`discipline_charge_category` has one row for each topic an action's charges are about, from a
+list of 22 topics plus one fallback. The topics are our own, chosen for the questions asked of
+discipline data (force, untruthfulness, domestic violence, alcohol and drugs, attendance, ...),
+with a few for corrections agencies. An action can have several.
+
+```{r}
+category_levels <- c(
+  "Abuse of authority",
+  "Alcohol and drugs",
+  "Attendance and leave",
+  "Computers and confidential information",
+  "Courtesy and conduct toward others",
+  "Criminal conduct",
+  "Domestic violence",
+  "Equipment and property",
+  "Failure to report",
+  "Firearms and weapons",
+  "Fitness for duty",
+  "Harassment and discrimination",
+  "Improper contact with inmates",
+  "Insubordination and orders",
+  "Neglect of duty and performance",
+  "Off-duty conduct and outside employment",
+  "Security and custody",
+  "Sexual misconduct",
+  "Training, certification and licensing",
+  "Untruthfulness and falsification",
+  "Use of force and physical abuse",
+  "Vehicles and driving",
+  "General misconduct (unspecified)"
+)
+```
+
+Categories are read from all of a charge's text: the agency's own wording, the N.J.A.C. causes
+it cites, the wording of NJ DOC's HRB 84-17 codes, and the N.J.S.A. sections it cites. Unlike
+`discipline_njac_cause`, a category doesn't need a citation. A charge isn't split into separate
+charges (the run-on NJ DOC charges, commas inside citations and line breaks in the middle of
+phrases make a split unreliable): each topic's patterns run over the whole charge, so one phrase
+can give two topics where it is about two things (`Reporting for duty under the influence of
+alcohol` is attendance and alcohol). Where a word would give a topic it isn't about, the topic's
+own *mask* removes that phrase before its patterns run. There is no precedence between topics.
+
+```{r}
+cat_charges <- discipline |>
+  filter(!is.na(sustained_charges)) |>
+  transmute(source_row, agency_id, text = str_squish(str_to_lower(sustained_charges)))
+```
+
+### Agency exceptions
+
+As for the causes, a few agencies' charges need a fix of their own, each identified by agency and
+text pattern; the build stops if a pattern appears at another agency, or nowhere.
+
+* Brick Township PD writes one charge as its rule number alone, `03:05.8`. Its other charge words
+  the same rule: `3:5.8 - (truthfulness)`. This is the only agency rule number that is read, and
+  only from the agency's own wording: the numbering of agencies' rules and regulations differs
+  from agency to agency (`3:1.7` is "performance of duty" at one, "obedience to laws" or
+  "providing false information" at others).
+* NJ DOC writes some Title 39 sections as if they were in Title 2C (`N.J.S.A. 2C: 39: 4-129b`,
+  `2C: 39-4-50. Driving under the influence`), and two shoplifting charges as `2C:20-20-11b(2)`
+  and `2C:29-11f` (2C:29-11 is refusing a DNA sample): read as 39:4-129, 39:4-50 and 2C:20-11.
+
+```{r}
+cat_quirks <- tribble(
+  ~agency_id,  ~pattern,                          ~replacement,
+  "NJLEA0395", "^03:05\\.8$",                     "3:5.8 truthfulness",
+  "NJLEA0529", "2c: ?39-4-50",                    "39:4-50",
+  "NJLEA0529", "2c: ?(?=39 ?:)",                  "",
+  "NJLEA0529", "2c: ?20-20-11",                   "2c:20-11",
+  "NJLEA0529", "2c: ?29-11(?=f\\. shoplifting)",  "2c:20-11"
+)
+for (i in seq_len(nrow(cat_quirks))) {
+  at <- cat_charges$agency_id == cat_quirks$agency_id[i]
+  hit <- str_detect(cat_charges$text, regex(cat_quirks$pattern[i]))
+  stopifnot(any(hit & at), !any(hit & !at))
+  cat_charges$text[at] <- str_replace_all(
+    cat_charges$text[at], regex(cat_quirks$pattern[i]), cat_quirks$replacement[i]
+  )
+}
+```
+
+### Topics
+
+First, some boilerplate is removed for all topics. NJ DOC's HRB codes end in phrases such as
+`which could result in danger to persons or property` and `possession of contraband on state
+property or in state vehicles`, and N.J.A.C. cause (8) is "Misuse of public property, including
+motor vehicles": none of these is about property or vehicles.
+
+```{r}
+alt <- function(...) paste(c(...), collapse = "|")
+shared_mask <- alt(
+  paste0(
+    "(danger|injur\\w*|damage)( and/or| or|/)? ?(danger|injur\\w*|damage)? to ",
+    "(persons?|people|others)( (and|or|and/or|/) ?(damage to )?(the )?property)?"
+  ),
+  "(result(ing|s)?|resulted) in [^.;]{0,40}?(damage to )?property",
+  "on state property( or in state vehicles)?",
+  "includ\\w* motor vehicles?"
+)
+cat_text <- str_replace_all(cat_charges$text, regex(shared_mask), " ")
+```
+
+Each topic is a set of patterns (`include`) and, where needed, phrases to remove first
+(`mask`). What each topic covers:
+
+* **Abuse of authority**: abuse or misuse of authority or position (HRB E2), use of position for
+  gain or to intimidate, gifts and gratuities, deprivation of rights under color of law,
+  compromising criminal or traffic cases or an investigation, improper and illegal searches.
+* **Alcohol and drugs**: alcohol and intoxication on or off duty, drunk driving, breath and blood
+  tests and refusals, open containers, illegal drugs (HRB C30), drug testing and prescription
+  rules.
+* **Attendance and leave**: absences, sick leave, lateness, AWOL, job abandonment and resignation
+  not in good standing, refusing overtime (HRB A9), leave rules, time clocks, reporting for duty.
+  Leaving the assigned post is Neglect of duty, not attendance.
+* **Computers and confidential information**: database access (CJIS, NCIC), misuse of computers,
+  email, internet, phones and other electronic devices, confidential information and its release
+  (HRB C10), public statements and the media, social media. Cell phones in a jail are Security
+  and custody.
+* **Courtesy and conduct toward others**: conduct toward the public, employees, superiors and
+  subordinates; respect, courtesy, demeanor; obscene language, cursing, disparaging comments,
+  verbal abuse (HRB C4, C12, C19); fighting or creating a disturbance (HRB C7). HRB C9's
+  `disrespect or use of insulting or abusive language to supervisor` is part of insubordination.
+* **Criminal conduct**: criminal charges and convictions, indictable offenses, suspension pending
+  criminal charges (N.J.A.C. 4A:2-2.7), any N.J.S.A. 2C or U.S.C. citation, arrests, and named
+  offenses. Drunk driving alone is not criminal: in New Jersey it is a Title 39 offense. Neither
+  are procedure headings such as `arrest and transportation`, an agency's own `class I offense`,
+  or HRB C9's `assaulting or resisting authority`.
+* **Domestic violence**: domestic violence by the officer, and restraining orders. Mishandling a
+  domestic violence case (`domestic violence investigations`) is Neglect of duty. A policy heading
+  (`HPD domestic violence policy`) counts as domestic violence.
+* **Equipment and property**: damage, loss or misuse of agency property and equipment (radios,
+  keys, handcuffs, body-worn and in-car cameras, IDs), uniform and appearance. Firearms are their
+  own topic; another person's property (as in theft) isn't.
+* **Failure to report**: failing to report or notify (injuries, accidents, crimes, police contact,
+  off-duty incidents), reporting requirements, the duty to self-report. Reporting *for duty* is
+  attendance; falsified reports are untruthfulness; incomplete reports are neglect of duty.
+* **Firearms and weapons**: firearms, weapons and ammunition: loss, careless control (HRB D6c),
+  unsafe handling, discharges, off-duty firearms.
+* **Fitness for duty**: only explicit wording: fitness for duty, unfit for duty, HRB B10's
+  incapacity due to mental or physical disability, medical policy.
+* **Harassment and discrimination**: discrimination, retaliation, hostile work environment, bias,
+  harassment in the workplace, sexual harassment (which is also sexual misconduct), racial and
+  derogatory remarks. "Harassment" alone in a criminal context (domestic violence, off duty, an
+  arrest, criminal mischief, threats) is the offense of harassment, and is Criminal conduct
+  instead.
+* **Improper contact with inmates**: undue familiarity and improper or unauthorized contact with
+  inmates, incarcerated persons, residents or parolees (HRB D4), fraternization, staff-youth
+  interactions at the Juvenile Justice Commission, financial transactions with inmates.
+* **Insubordination and orders**: insubordination, disobeying or refusing orders (HRB B6, C9),
+  failing to comply with the chief's or a superior's orders. `Obedience to laws and regulations`
+  is a general heading, not this topic, even where it says "orders"; refusing a breath test is
+  alcohol and drugs, and refusing overtime is attendance.
+* **Neglect of duty and performance**: neglect of duty, incompetency, inefficiency, failure to
+  perform duties, performance of duty, carelessness and serious mistakes (HRB B2, B8, B9, D1),
+  sleeping, loafing, inattention, failure to supervise, leaving the post (HRB A10, A11), failing
+  to take police action or to investigate, reports and bookings, probation.
+* **Off-duty conduct and outside employment**: conduct off duty, off-duty arrests and
+  intoxication, associations (persons and places of bad reputation, the criminal element), and
+  outside and extra-duty employment. Off-duty equipment (`off-duty firearm`), rules covering
+  conduct "on and off duty", and reporting off-duty incidents are not this topic.
+* **Security and custody**: contraband (HRB C17), escapes, custody and care of prisoners, post
+  orders and housing units, security tours, suicide prevention, booking and intake at temporary
+  detention, transporting prisoners, cell phones in a jail. HRB D7, `violation of administrative
+  procedures and/or regulations involving safety and security`, is a general charge in NJ DOC's
+  use (it comes with the general E1 in most charges, whatever their subject), not this topic.
+* **Sexual misconduct**: sexual harassment, assault, contact and activity; PREA; sex offenses
+  under 2C.
+* **Training, certification and licensing**: Police Training Commission certification, licensing,
+  training, the academy. A driver's license is Vehicles and driving.
+* **Untruthfulness and falsification**: untruthfulness, lying, candor, false or misleading
+  statements, reports and entries, falsification (HRB C8), tampering with records, withholding
+  information, forgery.
+* **Use of force and physical abuse**: excessive, improper or unnecessary force, use-of-force
+  policy, chokeholds and neck restraints, de-escalation, the duty to intercede, physical abuse
+  or mistreatment of people in custody (HRB C3, C5). The Attorney General's vehicle pursuit
+  policy, an addendum to the use-of-force policy, is Vehicles and driving.
+* **Vehicles and driving**: operating vehicles, accidents, pursuits, traffic violations, drunk
+  driving (also alcohol and drugs), leaving the scene, NJSP troop cars and transportation.
+
+```{r}
+topic <- function(category, include, mask = NULL) {
+  tibble(category = category, include = alt(include), mask = if (is.null(mask)) NA else alt(mask))
+}
+inmate <- "(an? )?(inmate|incarcerated|resident|parolee|offender|prisoner|youth|juvenile|detainee)"
+topics <- bind_rows(
+  topic("Abuse of authority", c(
+    "abuse (or misuse )?of (his |her |their )?(authority|position|power|office)",
+    "misuse of (his |her |their )?(authority|position|office)", "\\be2\\b",
+    "use of (his |her |their |one'?s )?(official )?position", "color of (law|office)",
+    "deprivation of (civil )?rights", "gratuit", "\\bgifts?\\b", "(private|personal) gain",
+    "compromis\\w* (criminal|traffic)", "compromis\\w* (an? |the )?investigation",
+    "(improper|illegal|unlawful) search", "search and seizure", "official misconduct", "brib",
+    "position to intimidate"
+  )),
+  topic("Alcohol and drugs", c(
+    "alcohol", "intoxica", "drunk", "\\bdwi\\b", "\\bdui\\b", "under the influence", "liquor",
+    "breath(alyzer)? (test|sample)", "blood (test|sample)", "chemical test", "open container",
+    "\\bdrugs?\\b", "narcotic", "controlled (dangerous )?substance", "\\bcds\\b", "marijuana",
+    "cannabis", "cocaine", "heroin", "paraphernalia", "prescription", "substance abuse",
+    "\\bbeverages?\\b", "\\bbeer\\b", "use,? possession,? or sale of any", "(substance|drug) testing"
+  )),
+  topic("Attendance and leave", c(
+    "attendance", "absen(t|ce|ces|teeism)", "\\bawol\\b", "\\bsick", "tard(y|iness)", "lateness",
+    "\\blate\\b", "job abandonment", "abandon\\w* (of )?(the |his |her )?(job|position|employment)",
+    "resign\\w* (not in good standing|without)", "leave of absence", "\\bleave\\b", "overtime",
+    "time ?clock", "report(ing)? (late|for duty|to duty|to work)",
+    "fail\\w* to report (for|to) (duty|work)", "call(ing)?[- ]?(out|off)", "\\bfmla\\b",
+    "failure to return", "proof of illness", "illness", "malinger"
+  ), mask = c("employment application, attendance", "leaving the scene")),
+  topic("Computers and confidential information", c(
+    "computer", "database", "\\bcjis\\b", "\\bncic\\b", "\\bscic\\b",
+    "\\bmvc (records|inquir|database|system|look)", "e-?mail", "\\binternet\\b",
+    "electronic (device|communication|mail|equipment)", "cell(ular)? ?(tele)?phones?",
+    "\\bphones?\\b", "telephones?", "confidential", "disclos", "dissemin", "divulg",
+    "release of (information|records)", "public statement", "publicity", "\\bmedia\\b",
+    "facebook", "instagram", "twitter", "infoshare", "records access", "electronic transmission",
+    "recording devices?"
+  ), mask = c(
+    "phone while driving",
+    "loss or careless control of keys, pagers, beepers,? or cellular telephone",
+    "possession of (a )?cell ?phone", "personal cell phones", "undisclosed",
+    "divulge relevant information", "including the internet"
+  )),
+  topic("Courtesy and conduct toward others", c(
+    "courte", "\\brespect", "demeanor",
+    paste0(
+      "conduct (toward|towards) (the |other |fellow )?(public|superior|subordinate|other|",
+      "employee|citizen|member|co-?worker|law enforcement)"
+    ),
+    "unprofessional conduct (toward|towards)", "obscen", "profan", "\\bcurs(e|ing)\\b", "vulgar",
+    "offensive language", "abusive language", "insulting", "disparag", "verbal(ly)? abus",
+    "\\brude", "fighting", "creating a disturbance", "treatment of (the )?public"
+  ), mask = c(
+    "disrespect or use of insulting or abusive language to (a )?supervisor",
+    "with respect to", "in respect", "obscene (material|image|photo)"
+  )),
+  topic("Criminal conduct", c(
+    "criminal", "\\bcrimes?\\b", "indict", "\\barrest(ed|s)?\\b", "convict", "\\b2c ?:",
+    "\\bu\\.? ?s\\.? ?c\\.?\\b", "4a: ?2-2\\.7", "offen[cs]es?\\b", "disorderly (persons|conduct)",
+    "\\btheft\\b", "\\bsteal", "\\bstole", "shoplift", "fraud", "forg(ery|ed)",
+    "official misconduct", "terroristic", "endanger\\w* (the )?wel+fare", "\\bassault",
+    "contempt", "stalking", "burglar", "robbery", "homicide", "manslaughter", "conspiracy",
+    "brib", "extortion", "tampering with (physical )?evidence", "obstruct\\w* (the )?administration",
+    "hindering"
+  ), mask = c(
+    "arrest(s)?,? (and|&) (detention|transport\\w*|processing)", "arrest procedures?",
+    "in any arrest or investigation", "assisting criminals", "criminal element", "crime scene",
+    "(criminal|traffic) (or|and) (criminal|traffic) cases", "assaulting or resisting authority",
+    "(first|second|third|1st|2nd|3rd) offen[cs]e", "class [ivx0-9]+ offen[cs]e",
+    "(dwi|dui) and related offen[cs]es", "report(ing)? (a |the )?theft"
+  )),
+  topic("Domestic violence",
+    c("domestic (violence|dispute|incident|abuse)", "\\bdv\\b", "restraining order", "\\b[tf]ro\\b"),
+    mask = c("domestic violence investigations?", "dv rights")
+  ),
+  topic("Equipment and property", c(
+    "propert(y|ies)", "equipment", "\\bequip\\b", "\\bradios?\\b", "\\bkeys?\\b", "handcuff",
+    "body[- ]?worn", "\\bbwc\\b", "\\bbwr\\b", "\\bmvr\\b", "in[- ]car (video|camera)",
+    "mobile video", "uniform", "appearance", "grooming", "\\bbadge", "credentials", "\\bid card",
+    "\\bnjsp id\\b", "\\bmace\\b", "pepper spray", "safeguard"
+  ), mask = c(
+    "safeguard\\W+(\\w+\\W+){0,3}(weapon|firearm|gun)", "uniformed", "not in uniform",
+    "in uniform", "uniform crime", "court appearance",
+    "personal cell phones/employee personal property",
+    "(private|personal|another'?s?|other'?s?|immovable|movable|stolen) property",
+    "property of another", "bad reputation", "person[’']?s property"
+  )),
+  topic("Failure to report", c(
+    "fail\\w* to (immediately |promptly |properly )?(report|notify|disclose|inform)",
+    "report(ing)? requirements?", "report(ing|s)? (of )?off[- ]duty incidents?",
+    "duty to (self-?)?report", "self-?report", "notification of",
+    "report(ing)? (of )?police contact", "\\bd9\\b"
+  ), mask = c("fail\\w* to report (for|to) (duty|work)", "notify (dispatch|communications)")),
+  topic("Firearms and weapons", c(
+    "firearm", "weapon", "\\bguns?\\b", "handgun", "pistol", "rifle", "shotgun", "ammunition",
+    "\\bammo\\b", "holster", "discharg", "\\bd6c\\b"
+  ), mask = c("discharg\\w* (from|of) (employment|duty|duties|service)", "honorabl\\w* discharg")),
+  topic("Fitness for duty", c(
+    "fit(ness)? for duty", "unfit", "incapacity to discharge", "mental or physical disability",
+    "medical (policy|clearance|evaluation|examination)", "psychological (evaluation|exam)"
+  )),
+  topic("Harassment and discrimination", c(
+    "discriminat", "retaliat", "hostile (work|working)? ?environment", "\\bbias", "\\beeo\\b",
+    "equal employment", "differential treatment", "sexual harass", "harass\\w* in the workplace",
+    "workplace harass", "\\bracis", "\\bracial", "\\bethnic", "\\bslurs?\\b", "derogatory",
+    "protected class"
+  )),
+  topic("Improper contact with inmates", c(
+    "undue familiarity", "fraterniz",
+    paste0(
+      "(improper|unauthorized|inappropriate|prohibited|undue) (\\w+ ){0,2}",
+      "(contact|relationship|association|communication|interaction)s? (with|between) ", inmate
+    ),
+    "\\bd4\\b", "staff[- ]youth", "financial transactions? with inmates"
+  )),
+  topic("Insubordination and orders", c(
+    "insubordinat", "insub\\w*dinat", "disobe", "refus\\w* (to )?(obey|follow|comply|accept)",
+    "refus\\w* (of )?(an? |a proper |proper |lawful |direct )?orders?",
+    paste0(
+      "fail\\w* to (obey|follow|comply with|carry out) (an? |the |a direct |direct |lawful |",
+      "written |verbal |any |all )?(\\w+'?s? )?(orders?|directives?|instructions?|commands?)"
+    ),
+    "direct order", "carrying out an order", "\\bc9\\b", "\\bb6\\b", "chief'?s orders?",
+    "orders? of (the |a )?(chief|sheriff|superior|supervisor)"
+  ), mask = c(
+    "obedience to (all )?(the )?laws?[a-z ,&/]*",
+    "refus\\w* (to submit to|to take|to provide) (a |an )?(breath|blood|chemical|drug|urine)",
+    "refus\\w* (or failure )?to work overtime"
+  )),
+  topic("Neglect of duty and performance", c(
+    "neglect", "negelect", "supervis(ion|ory)", "negligen", "performance",
+    "perform(ing)? (his |her |their |of )?dut", "incompeten", "ineffic", "failure to perform",
+    "careless(ness)?(?! (driving|operation|control))", "serious mistake", "sleep", "loaf",
+    "\\bidl(e|ing|eness)", "inattentive", "failure to supervise", "supervision of subordinates",
+    "leav\\w* (the |his |her |their )?(assigned )?(post|work area|area|assignment)",
+    "left (the |his |her |their )?(assigned )?(post|area|assignment)",
+    "fail\\w* to (take|render) (the )?(appropriate |proper )?(police )?action",
+    "rendering appropriate action",
+    paste0(
+      "fail\\w* to (patrol|investigate|conduct|respond|answer|complete|submit|follow up|collect|",
+      "search|thoroughly|document|secure|monitor|observe|check|properly|prepare)"
+    ),
+    "improper(ly)? (handling|investigation|processing|inventory)", "incomplete",
+    "reports? (and|&) bookings?", "probationary", "duty responsibilities",
+    "patrol officer responsibilities", "general responsibilities", "competen(ce|cy)",
+    "work expectations", "judge?ment", "unsatisfactory (work|performance)",
+    "domestic violence investigations?", "dv rights", "search procedures", "records accountab",
+    "inattentiveness"
+  ), mask = c("loss or careless control", "abusive language to (a )?supervisor")),
+  topic("Off-duty conduct and outside employment", c(
+    "off[- ]?duty", "outside employment", "secondary employment", "extra[- ]?duty",
+    "private business", "moonlight", "bad reputation", "criminal element",
+    "questionable associations?", "\\bsocialization\\b", "association with"
+  ), mask = c(
+    "off[- ]?duty (firearm|weapon|holster|gun|handgun)s?", "on ?(and|or|/|&) ?off[- ]?duty",
+    "report(ing|s)? (of )?(an )?off[- ]duty incidents?",
+    "fail\\w* to report (an? )?off[- ]duty incidents?", "in an off[- ]duty capacity"
+  )),
+  topic("Security and custody", c(
+    "contraband", "escape", "custod", "prisoner", "guarding", "inmate counts?",
+    "\\bcounts? (procedure|sheet)", "post orders?", "housing unit",
+    "security (assignment|tour|round|check|post)", "tour rounds", "suicide", "booking and intake",
+    "temporary detention",
+    "transport\\w* (of )?(inmates?|prisoners?|persons|detainees?|arrestees?|citizens)",
+    "possession of (a )?cell ?phone", "personal cell phones", "ps\\.cus\\."
+  ), mask = c("child custody", "troop transportation")),
+  topic("Sexual misconduct", c(
+    "sexual", "\\bsex\\b", "\\bprea\\b", "lewd", "indecent", "pornograph",
+    "child (sexual abuse|exploitation)", "intimate (parts|images)", "invasion of privacy",
+    "prostitut", "\\brape\\b"
+  ), mask = "sexual orientation"),
+  topic("Training, certification and licensing",
+    c("training", "\\bacademy\\b", "\\bftos?\\b", "certif", "\\bptc\\b", "licens", "\\bqualif"),
+    mask = c(
+      "driv\\w*'?s? licen[cs]e", "licen[cs]e (plate|suspen|revoc|forfeit)",
+      "(suspended|revoked) licen", "unlicensed", "certified mail", "licensed premises"
+    )
+  ),
+  topic("Untruthfulness and falsification", c(
+    "untruth", "truthful", "candor", "\\blie(s|d)?\\b", "\\blying\\b", "\\bfalse", "falsif",
+    "misleading", "mislead", "misrepresent", "deceit", "dishonest", "fabricat",
+    "tamper\\w* with (\\w+ )?(public )?(records?|reports?|documents?|information)", "inaccurate",
+    "\\bc8\\b", "fictitious", "ficticious", "perjury", "forg(ery|ed)", "withholding information",
+    "divulge relevant information"
+  ), mask = "false (arrest|imprisonment|alarm)"),
+  topic("Use of force and physical abuse", c(
+    "\\bforce\\b", "chokehold", "choke ?hold", "neck restraint", "carotid", "physical(ly)? abus",
+    "physical or mental abuse", "mistreat",
+    "abuse of (an? )?(inmate|incarcerated|prisoner|patient|resident|arrestee|detainee|juvenile|youth|person)",
+    "assault\\w* (on |upon |of )?(an? )?(inmate|incarcerated|prisoner|arrestee|detainee|resident|juvenile|youth)",
+    "inappropriate physical contact", "de-?escalat", "descal", "\\buof\\b", "interce(de|ssion)"
+  ), mask = c(
+    "use of force (policy )?addendum b", "(task|work|police|labor) force", "in force",
+    "\\bforced? (entry|to)"
+  )),
+  topic("Vehicles and driving", c(
+    "vehicle", "\\bmva\\b", "motor vehicle", "\\bdriv(e|er|ers|ing|en)\\b", "\\bdwi\\b", "\\bdui\\b",
+    "pursuit", "accident", "crash", "collision", "traffic", "speeding", "reckless", "troop car",
+    "patrol car", "police car", "cruiser", "seat ?belt", "\\blanes?\\b", "\\byield\\b",
+    "leaving the scene", "troop transportation", "insurance card", "parking", "code 2",
+    "emergency (response|driving|operation)", "urgent/immediate calls", "\\bmv\\b"
+  ), mask = c(
+    "in state vehicles?", "injury, abuse,? or accident",
+    "(criminal|traffic) (or|and) (criminal|traffic) cases",
+    "traffic (tickets?|summons\\w*|complaints?)", "reckless (disregard|endanger)",
+    "\\bmvc (records|inquir|database|system|look)"
+  ))
+)
+stopifnot(setequal(topics$category, head(category_levels, -1)))
+
+topic_hits <- vapply(seq_len(nrow(topics)), function(i) {
+  x <- if (is.na(topics$mask[i])) cat_text else str_replace_all(cat_text, regex(topics$mask[i]), " ")
+  str_detect(x, regex(topics$include[i]))
+}, logical(nrow(cat_charges)))
+colnames(topic_hits) <- topics$category
+```
+
+"Harassment" alone is the criminal offense where the charge also has a criminal context, and
+workplace harassment otherwise:
+
+```{r}
+criminal_context <- str_detect(cat_text, alt(
+  "domestic", "off[- ]?duty", "arrest", "criminal", "terroristic", "contempt", "2c ?:",
+  "disorderly", "stalking", "\\bdv\\b", "mischief"
+))
+bare_harassment <- str_detect(cat_text, "harr?ass") &
+  !str_detect(cat_text, "sexual harass|harr?ass\\w* in the workplace|workplace harr?ass")
+topic_hits[, "Harassment and discrimination"] <-
+  topic_hits[, "Harassment and discrimination"] | (bare_harassment & !criminal_context)
+topic_hits[, "Criminal conduct"] <- topic_hits[, "Criminal conduct"] | (bare_harassment & criminal_context)
+```
+
+### Statutes
+
+A cited section of the New Jersey statutes means the same at every agency, so a fixed table
+gives each section cited in the charges its topics, as well as Criminal conduct for any 2C
+section (above). It adds a subject where a section is cited without wording (`2C:20-25(a)`,
+computer criminal activity). Each section's meaning was checked against its text (FindLaw's
+New Jersey statutes, current as of 2024-01-01); a section that is not in the table stops the
+build, to be added. Where the subsection matters, it is part of the key: in 2C:24-4,
+subsections (a)(1) (sexual conduct with a child) and (b) (child sexual abuse material) are
+sexual misconduct, and (a)(2), abuse or neglect, is not; 2C:12-1(c), assault by auto, is
+also Vehicles and driving. A letter after a section number (`39:4-50.4a`) is not read.
+
+```{r}
+statute_topics <- tribble(
+  ~section,     ~sub,   ~topics,
+  "2c:5-2",     NA,     "",                                         # conspiracy
+  "2c:12-1",    "c",    "Vehicles and driving",                     # assault by auto
+  "2c:12-1",    NA,     "",                                         # assault
+  "2c:12-3",    NA,     "",                                         # terroristic threats
+  "2c:14-2",    NA,     "Sexual misconduct",                        # sexual assault
+  "2c:14-3",    NA,     "Sexual misconduct",                        # criminal sexual contact
+  "2c:14-9",    NA,     "Sexual misconduct",                        # invasion of privacy
+  "2c:17-3",    NA,     "",                                         # criminal mischief
+  "2c:20-3",    NA,     "",                                         # theft
+  "2c:20-11",   NA,     "",                                         # shoplifting
+  "2c:20-25",   NA,     "Computers and confidential information",   # computer criminal activity
+  "2c:21-1",    NA,     "Untruthfulness and falsification",         # forgery
+  "2c:21-4",    NA,     "Untruthfulness and falsification",         # falsifying records
+  "2c:21-4.6",  NA,     "",                                         # insurance fraud
+  "2c:21-6",    NA,     "",                                         # credit cards
+  "2c:24-4",    "b",    "Sexual misconduct",                        # child sexual abuse material
+  "2c:24-4",    "a(1)", "Sexual misconduct",                        # sexual conduct with a child
+  "2c:24-4",    NA,     "",                                         # endangering a child
+  "2c:24-7.1",  NA,     "",                                         # endangering another person
+  "2c:27-2",    NA,     "Abuse of authority",                       # bribery
+  "2c:28-2",    NA,     "Untruthfulness and falsification",         # false swearing
+  "2c:28-3",    NA,     "Untruthfulness and falsification",         # unsworn falsification
+  "2c:28-4",    NA,     "Untruthfulness and falsification",         # false reports
+  "2c:28-7",    NA,     "Untruthfulness and falsification",         # tampering with public records
+  "2c:29-3",    NA,     "",                                         # hindering
+  "2c:29-9",    NA,     "",                                         # contempt
+  "2c:30-2",    NA,     "Abuse of authority",                       # official misconduct
+  "2c:30-7",    NA,     "Abuse of authority",                       # pattern of official misconduct
+  "2c:33-4",    NA,     "",                                         # harassment
+  "2c:35-10",   NA,     "Alcohol and drugs",                        # possession or use of CDS
+  "2c:36-2",    NA,     "Alcohol and drugs",                        # drug paraphernalia
+  "2c:39-4",    NA,     "Firearms and weapons",                     # weapons for unlawful purposes
+  "2c:39-5",    NA,     "Firearms and weapons",                     # unlawful possession of weapons
+  "2c:39-10",   NA,     "Firearms and weapons",                     # firearms regulatory offenses
+  "2c:51-2",    NA,     "",                                         # forfeiture of public office
+  "39:3-29",    NA,     "Vehicles and driving",                     # license, registration, insurance card
+  "39:4-50",    NA,     "Alcohol and drugs;Vehicles and driving",   # driving while intoxicated
+  "39:4-50.2",  NA,     "Alcohol and drugs;Vehicles and driving",   # implied consent to breath tests
+  "39:4-50.4",  NA,     "Alcohol and drugs;Vehicles and driving",   # 39:4-50.4a, refusing a test
+  "39:4-88",    NA,     "Vehicles and driving",                     # marked lanes
+  "39:4-90",    NA,     "Vehicles and driving",                     # right of way
+  "39:4-96",    NA,     "Vehicles and driving",                     # reckless driving
+  "39:4-97",    NA,     "Vehicles and driving",                     # careless driving
+  "39:4-97.2",  NA,     "Vehicles and driving",                     # unsafe driving
+  "39:4-98",    NA,     "Vehicles and driving",                     # speed limits
+  "39:4-129",   NA,     "Vehicles and driving",                     # leaving the scene
+  "39:4-130",   NA,     "Vehicles and driving;Failure to report"    # reporting an accident
+)
+stopifnot(all(unlist(str_split(statute_topics$topics[statute_topics$topics != ""], ";")) %in% category_levels))
+
+statute_re <- paste0(
+  "\\b(2c|39) ?: ?(\\d{1,2}) ?- ?(\\d{1,3})(\\.\\d+)?[a-z]?",
+  "( ?\\( ?([a-z]) ?\\)| ?([a-z])\\b)?( ?\\( ?(\\d+) ?\\))?"
+)
+read_statutes <- function(s) {
+  m <- str_match_all(s, statute_re)[[1]]
+  sub <- coalesce(m[, 7], m[, 8])
+  tibble(
+    section = paste0(m[, 2], ":", m[, 3], "-", m[, 4], coalesce(m[, 5], "")),
+    sub = if_else(!is.na(sub) & sub == "a" & !is.na(m[, 10]), paste0("a(", m[, 10], ")"), sub)
+  )
+}
+cited_statutes <- bind_rows(Map(
+  \(s, row) read_statutes(s) |> mutate(source_row = row),
+  cat_text, cat_charges$source_row
+))
+stopifnot(all(cited_statutes$section %in% statute_topics$section))
+statute_rows <- cited_statutes |>
+  left_join(filter(statute_topics, !is.na(sub)), by = c("section", "sub")) |>
+  left_join(filter(statute_topics, is.na(sub)) |> select(section, any_sub = topics), by = "section") |>
+  mutate(topics = coalesce(topics, any_sub)) |>
+  filter(topics != "") |>
+  distinct(source_row, topics) |>
+  reframe(charge_category = str_split_1(topics, ";"), .by = c(source_row, topics)) |>
+  select(source_row, charge_category)
+```
+
+### Cited causes
+
+A cited N.J.A.C. cause counts like its wording, so that a citation by number alone (`4A:2-2.3(a)(1)(7)(12)`)
+gives the same topics as one in words. Causes (3) "Inability to perform duties", (6) "Conduct
+unbecoming a public employee" and (12) "Other sufficient cause" are general grounds, so they
+give only the fallback below; (11), residency, gives nothing.
+
+```{r}
+cause_topics <- c(
+  "Neglect of duty and performance", "Insubordination and orders", NA, "Attendance and leave",
+  "Criminal conduct", NA, "Neglect of duty and performance", "Equipment and property",
+  "Harassment and discrimination", "Alcohol and drugs", NA, NA
+)
+cause_rows <- discipline_njac_cause |>
+  transmute(source_row, charge_category = cause_topics[as.integer(njac_cause)]) |>
+  filter(!is.na(charge_category))
+general_cause <- discipline_njac_cause$source_row[as.integer(discipline_njac_cause$njac_cause) %in% c(3, 6, 12)]
+```
+
+### General charges and charges with no category
+
+Many charges are only general: `conduct unbecoming`, `standards of conduct`, `violation of
+rules and regulations`, `obedience to laws`, `other sufficient cause`, NJ DOC's general HRB codes
+(C11, D7, E1), `N.J.S.A. 40A:14-147` (the statute for disciplining police officers), or an
+agency's rule numbers with no wording (`PD RR: 3:2.2a; 6:2.24`). Such a charge, if it has no topic,
+gets the one fallback row "General misconduct (unspecified)". A charge with any topic never
+gets it.
+
+A charge with neither a topic nor general wording gets no row. These are placeholders, not
+charges (`Pending`, `None`, `Not charged`, `See description`), and a few others; they are
+listed below.
+
+```{r}
+general_wording <- alt(
+  "conduct unbecom", "unbecoming", "undecoming", "standards? of conduct", "code of (ethics|conduct)",
+  "ethic",
+  "violation of (\\w+ ){0,4}(rules?|regulations?|polic(y|ies)|procedures?|directives?|general orders?|sops?|guidelines?|standards?)",
+  "rules? (and|&|ad) regulations?", "\\brules?\\b", "\\bregs\\b", "regulations?", "polic(y|ies)",
+  "procedures?", "directives?", "infraction", "obedience to", "observance of laws", "other suff",
+  "general causes?", "inability to perform", "\\bc11\\b", "\\be1\\b", "\\bd7\\b",
+  "safety (and|&|/) ?security", "misconduct", "improper conduct", "unprofessional",
+  "inappropriate (conduct|behavior|actions?)", "questionable conduct", "conduct subversive",
+  "prejudicial", "immoral", "good order", "40a: ?14-147", "morale", "conduct in public",
+  "personal conduct", "other conduct", "^conduct$", "prohibited activit", "4a: ?2[-.]?2?\\.3",
+  "\\d{1,2}:\\d{1,2}(\\.\\d+)?", "\\b[a-e]-\\d", "\\d\\.\\d\\.\\d", "\\bpd rr\\b"
+)
+```
+
+### Building the table
+
+```{r}
+discipline_charge_category <- tibble(
+  source_row = rep(cat_charges$source_row, ncol(topic_hits)),
+  charge_category = rep(colnames(topic_hits), each = nrow(topic_hits))
+)[as.vector(topic_hits), ] |>
+  bind_rows(statute_rows, cause_rows) |>
+  distinct()
+general_only <- cat_charges$source_row[
+  (str_detect(cat_text, regex(general_wording)) | cat_charges$source_row %in% general_cause) &
+    !cat_charges$source_row %in% discipline_charge_category$source_row
+]
+discipline_charge_category <- discipline_charge_category |>
+  bind_rows(tibble(source_row = general_only, charge_category = "General misconduct (unspecified)")) |>
+  mutate(charge_category = factor(charge_category, levels = category_levels)) |>
+  arrange(source_row, charge_category)
+```
+
+The charges that get no row:
+
+```{r}
+no_category <- cat_charges |> filter(!source_row %in% discipline_charge_category$source_row)
+no_category |> count(text, sort = TRUE)
+stopifnot(setequal(no_category$text, c(
+  "pending", "none", "not charged", "pending court", "charges filed", "see description", "yes",
+  "other", "terminated prior to sustained charges", "resignation",
+  "responsibilities of ones own actions", "217-1 excessive noise"
+)))
+```
+
+The number of actions in each category:
+
+```{r}
+category_counts <- discipline_charge_category |> count(charge_category, .drop = FALSE)
+category_counts
+stopifnot(
+  identical(category_counts$n, c(
+    37L, 118L, 681L, 44L, 82L, 228L, 29L, 120L, 42L, 54L, 9L, 46L, 22L, 244L, 753L, 85L, 40L,
+    23L, 21L, 222L, 55L, 120L, 399L
+  )),
+  !anyNA(discipline_charge_category),
+  !anyDuplicated(discipline_charge_category),
+  all(discipline_charge_category$source_row %in% cat_charges$source_row)
+)
+```
+
 ## Result
 
 ```{r purl = FALSE}
 glimpse(discipline)
 glimpse(discipline_njac_cause)
+glimpse(discipline_charge_category)
 ```
 
 ```{r purl = FALSE}

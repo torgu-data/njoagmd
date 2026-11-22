@@ -35,6 +35,10 @@ contains three tables.
 - `discipline_njac_cause` Where an action’s charges cite N.J.A.C.
   4A:2-2.3(a), the general causes for discipline they cite, one row per
   action and cause. Most actions cite none.
+- `discipline_charge_category` The topics an action’s charges are about
+  (use of force, untruthfulness, attendance, …), from a fixed list of 22
+  topics and a fallback for charges that are only general, one row per
+  action and topic.
 - `major_discipline_raw` The source file exactly as published, as text.
 
 The tables identify agencies by `agency_id`, a stable identifier from
@@ -176,6 +180,31 @@ actions |>
 #> 9 Discrimination that affects equal employment opportunity, including sexual harassment       1
 ```
 
+The topics of the charges, from `discipline_charge_category`. An action
+can have several; “General misconduct (unspecified)” is for charges that
+are only general, such as “Conduct unbecoming”. Actions without charges
+have no rows:
+
+``` r
+actions |>
+  inner_join(discipline_charge_category, by = "source_row") |>
+  count(charge_category, name = "actions", sort = TRUE)
+#> # A tibble: 23 × 2
+#>    charge_category                         actions
+#>    <fct>                                     <int>
+#>  1 Neglect of duty and performance             753
+#>  2 Attendance and leave                        675
+#>  3 General misconduct (unspecified)            398
+#>  4 Insubordination and orders                  244
+#>  5 Criminal conduct                            227
+#>  6 Untruthfulness and falsification            222
+#>  7 Equipment and property                      120
+#>  8 Vehicles and driving                        120
+#>  9 Alcohol and drugs                           118
+#> 10 Off-duty conduct and outside employment      85
+#> # ℹ 13 more rows
+```
+
 ## Notes
 
 The cleaning is described step by step in the package vignette,
@@ -212,8 +241,10 @@ the build script. Where `discipline` differs from the source:
   `discipline_njac_cause` reads only the N.J.A.C. 4A:2-2.3 citations in
   them (and the numbered lists of two agencies that write the
   regulation’s list without citing it), not the wording alone, since
-  agencies use the same words for their own rules. A table of charges
-  grouped into categories is planned.
+  agencies use the same words for their own rules.
+  `discipline_charge_category` reads all of the charge text, by keyword
+  and pattern, into this package’s own list of topics; see its help page
+  for what each topic includes.
 - **Agencies** are resolved to njlea’s `agency_id` from the source’s
   county and agency name. The source’s spellings are in
   `major_discipline_raw`, joined on `source_row`.

@@ -54,7 +54,8 @@ Column \code{Specify other sanction type, if applicable}, where both blanks and 
 charges, are kept; whitespace is tidied. The placeholders \code{"Not provided"} and
 \code{"N/A"} are \code{NA}; \code{"None"} means no administrative charge was sustained.
 \code{NA} for 2020 (not collected). The N.J.A.C. 4A:2-2.3 causes they cite are in
-\code{\link{discipline_njac_cause}}.}
+\code{\link{discipline_njac_cause}}, and their topics in
+\code{\link{discipline_charge_category}}.}
 
 \item{description}{OAG's description of the misconduct, as published, with whitespace tidied
 (column \code{Description}). Descriptions often name the officer. In some, OAG replaced
@@ -101,6 +102,7 @@ flagged \code{duplicate_row}.
 }
 }
 \seealso{
-\code{\link{major_discipline_raw}}, \code{\link{discipline_njac_cause}}
+\code{\link{major_discipline_raw}}, \code{\link{discipline_njac_cause}},
+\code{\link{discipline_charge_category}}
 }
 \keyword{datasets}

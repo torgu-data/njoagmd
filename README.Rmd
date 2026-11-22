@@ -43,6 +43,9 @@ This package is built from OAG's combined file covering 2020 to 2025. It contain
 * ```discipline_njac_cause``` Where an action's charges cite N.J.A.C. 4A:2-2.3(a), the
   general causes for discipline they cite, one row per action and cause. Most actions cite
   none.
+* ```discipline_charge_category``` The topics an action's charges are about (use of force,
+  untruthfulness, attendance, ...), from a fixed list of 22 topics and a fallback for charges
+  that are only general, one row per action and topic.
 * ```major_discipline_raw``` The source file exactly as published, as text.
 
 The tables identify agencies by ```agency_id```, a stable identifier from the
@@ -118,6 +121,15 @@ actions |>
   count(njac_cause, name = "actions", sort = TRUE)
 ```
 
+The topics of the charges, from ```discipline_charge_category```. An action can have several;
+"General misconduct (unspecified)" is for charges that are only general, such as "Conduct
+unbecoming". Actions without charges have no rows:
+```{r}
+actions |>
+  inner_join(discipline_charge_category, by = "source_row") |>
+  count(charge_category, name = "actions", sort = TRUE)
+```
+
 ## Notes
 
 The cleaning is described step by step in the package vignette,
@@ -148,7 +160,9 @@ Where ```discipline``` differs from the source:
 * **Charges** are kept as text in ```sustained_charges```. ```discipline_njac_cause``` reads
   only the N.J.A.C. 4A:2-2.3 citations in them (and the numbered lists of two agencies that
   write the regulation's list without citing it), not the wording alone, since agencies use the
-  same words for their own rules. A table of charges grouped into categories is planned.
+  same words for their own rules. ```discipline_charge_category``` reads all of the charge
+  text, by keyword and pattern, into this package's own list of topics; see its help page for
+  what each topic includes.
 * **Agencies** are resolved to njlea's ```agency_id``` from the source's county and agency
   name. The source's spellings are in ```major_discipline_raw```, joined on ```source_row```.
 

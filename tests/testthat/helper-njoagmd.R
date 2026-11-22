@@ -5,4 +5,6 @@ md_data <- function(name) {
   get(name, envir = e)
 }
 
-all_tables <- c("discipline", "discipline_njac_cause", "major_discipline_raw")
+all_tables <- c(
+  "discipline", "discipline_njac_cause", "discipline_charge_category", "major_discipline_raw"
+)
