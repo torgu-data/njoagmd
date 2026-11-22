@@ -4,7 +4,7 @@ Not part of the package build. `classify.py` gives each charge text to Claude (M
 API) with `instructions.md`, the category rules in prose, and compares its answers with the
 categories the vignette's rules give. Texts where the two disagree, or where either gives only
 the fallback or nothing, are the ones to review by hand before they go into the ledger
-(`../charge_category_ledger.csv`).
+(`inst/extdata/charge_category_ledger.csv`).
 
 The model gets the agency's name and the charge text, never the rules' answer. The charge texts
 are public (OAG publishes them, and so does this package), but some name officers.

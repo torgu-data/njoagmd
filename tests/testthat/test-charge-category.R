@@ -235,3 +235,19 @@ test_that("decisions from the full LLM review (2026-11-22)", {
   expect_categories("NJLEA0234", "insubordination conduct unbecoming a public employee discrimination that affects equal employment opportunity including sexual harassment",
                     c("Harassment and discrimination", "Insubordination and orders"))
 })
+
+test_that("the table follows the reviewed ledger, which covers every charge text", {
+  ledger <- read.csv(system.file("extdata", "charge_category_ledger.csv", package = "njoagmd"),
+                     colClasses = "character", na.strings = character(0))
+  expect_named(ledger, c("agency_id", "sustained_charges", "categories", "source", "note"))
+  expect_true(all(ledger$source %in% c("rules", "manual")))
+  expect_true(all(ledger$note[ledger$source == "manual"] != ""))
+  d <- md_data("discipline")
+  x <- md_data("discipline_charge_category")
+  d <- d[!is.na(d$sustained_charges), c("source_row", "agency_id", "sustained_charges")]
+  got <- vapply(d$source_row, \(r) paste(as.character(sort(x$charge_category[x$source_row == r])), collapse = "; "), "")
+  key <- paste(d$agency_id, d$sustained_charges, sep = "\r")
+  lkey <- paste(ledger$agency_id, ledger$sustained_charges, sep = "\r")
+  expect_true(all(key %in% lkey))
+  expect_identical(unname(got), ledger$categories[match(key, lkey)])
+})

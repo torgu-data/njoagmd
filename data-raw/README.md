@@ -37,8 +37,11 @@ that file.
 
 ## Charge category ledger
 
-`charge_category_ledger.csv` lists each agency's charge texts with the categories
-`discipline_charge_category` gave them when they were reviewed. `build_and_save_data.R` stops
-if a rebuild gives a reviewed text different categories, and lists the texts it hasn't seen
-before (and adds them). After a deliberate change to the category rules, check the differences
-it prints, then rerun with `update_ledger <- TRUE` set first.
+`inst/extdata/charge_category_ledger.csv` is the reviewed answer for `discipline_charge_category`:
+each agency's distinct charge text with its categories, a `source` (`rules` or `manual`) and, for
+manual rows, a `note` saying why. The vignette (section "The reviewed ledger") takes each charge's
+categories from it, and stops if the rules now give a `rules` row a different answer. After a
+deliberate change to the category rules, check the differences it prints, then rerun
+`build_and_save_data.R` with `update_ledger <- TRUE` set first. A manual entry is a hand edit of
+the CSV (categories in level order, separated by `; `), followed by a rebuild. New charge texts are
+listed by the build and enter the ledger only after review (`data-raw/llm/`).

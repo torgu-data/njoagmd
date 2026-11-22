@@ -1002,6 +1002,77 @@ discipline_charge_category <- discipline_charge_category |>
 
 
 ## -----------------------------------------------------------------------------
+ledger_file <- c("inst/extdata/charge_category_ledger.csv", "../inst/extdata/charge_category_ledger.csv")
+ledger_file <- c(
+  ledger_file[file.exists(ledger_file)],
+  system.file("extdata", "charge_category_ledger.csv", package = "njoagmd")
+)[1]
+ledger <- read.csv(ledger_file, colClasses = "character", na.strings = character(0))
+level_order <- function(x) {
+  vapply(str_split(x, "; "), \(v) paste(v[order(match(v, category_levels))], collapse = "; "), "")
+}
+stopifnot(
+  identical(names(ledger), c("agency_id", "sustained_charges", "categories", "source", "note")),
+  !anyDuplicated(ledger[c("agency_id", "sustained_charges")]),
+  all(ledger$source %in% c("rules", "manual")),
+  all(ledger$note[ledger$source == "manual"] != ""),
+  all(unlist(str_split(ledger$categories[ledger$categories != ""], "; ")) %in% category_levels),
+  identical(level_order(ledger$categories), ledger$categories)
+)
+if (!exists("update_ledger")) update_ledger <- FALSE
+
+by_rules <- discipline |>
+  filter(!is.na(sustained_charges)) |>
+  select(source_row, agency_id, sustained_charges) |>
+  left_join(
+    discipline_charge_category |>
+      summarize(rules = paste(charge_category, collapse = "; "), .by = source_row),
+    by = "source_row"
+  ) |>
+  mutate(rules = coalesce(rules, "")) |>
+  left_join(ledger, by = c("agency_id", "sustained_charges"))
+ledger_texts <- distinct(by_rules, agency_id, sustained_charges, rules, categories, source, note)
+stopifnot(!anyDuplicated(ledger_texts[c("agency_id", "sustained_charges")]))
+
+stale <- filter(ledger_texts, source == "rules", categories != rules)
+if (nrow(stale) && !update_ledger) {
+  print(select(stale, agency_id, sustained_charges, ledger = categories, rules), n = Inf)
+  stop(nrow(stale), " reviewed charge texts get different categories from the rules; see above")
+}
+back_to_rules <- filter(ledger_texts, source == "manual", categories == rules)
+if (nrow(back_to_rules)) {
+  message(nrow(back_to_rules), " manual ledger rows now match the rules (mark them `rules`):")
+  print(select(back_to_rules, agency_id, sustained_charges, categories), n = Inf)
+}
+new_texts <- filter(ledger_texts, is.na(source))
+if (nrow(new_texts)) {
+  message(nrow(new_texts), " charge texts are not in the ledger yet (the rules' answer is used):")
+  print(count(new_texts, rules, sort = TRUE), n = Inf)
+}
+
+discipline_charge_category <- by_rules |>
+  mutate(answer = case_when(
+    is.na(source) ~ rules,
+    source == "rules" & update_ledger ~ rules,
+    .default = categories
+  )) |>
+  filter(answer != "") |>
+  reframe(charge_category = str_split_1(answer, "; "), .by = source_row) |>
+  mutate(charge_category = factor(charge_category, levels = category_levels)) |>
+  arrange(source_row, charge_category)
+
+# The ledger as data-raw/build_and_save_data.R writes it back: rules rows refreshed when
+# update_ledger is set; texts no longer in the data are kept; new texts are not added.
+charge_category_ledger <- ledger_texts |>
+  filter(!is.na(source)) |>
+  mutate(categories = if_else(source == "rules" & update_ledger, rules, categories)) |>
+  select(all_of(names(ledger))) |>
+  bind_rows(anti_join(ledger, ledger_texts, by = c("agency_id", "sustained_charges"))) |>
+  arrange(agency_id, sustained_charges)
+table(ledger$source)
+
+
+## -----------------------------------------------------------------------------
 no_category <- cat_charges |> filter(!source_row %in% discipline_charge_category$source_row)
 no_category |> count(text, sort = TRUE)
 stopifnot(setequal(no_category$text, c(
