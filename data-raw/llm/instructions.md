@@ -26,8 +26,9 @@ ethics", "Other sufficient cause", "Inability to perform duties", "Misconduct", 
 activity on duty", "Policy violation", NJ DOC's C11 ("Conduct unbecoming an employee"), E1
 ("Violation of a rule, regulation, policy, procedure, order or administrative decision") and D7
 ("Violation of administrative procedures and/or regulations involving safety and security"),
-"N.J.S.A. 40A:14-147" (the statute for disciplining police officers), or agency rule numbers with
-no words.
+"N.J.S.A. 40A:14-147" (the statute for disciplining police officers), a bare "Reports" rule
+heading ("Rules of Conduct - Reports", "3:4.3 - Reports"; it doesn't say what was wrong with a
+report), or agency rule numbers with no words.
 
 - If the text has any specific topic, give only the specific topics. General charges add
   nothing.
