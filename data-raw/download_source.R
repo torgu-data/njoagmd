@@ -14,7 +14,8 @@ dest <- "data-raw/Major_Discipline_Data_2020-2025.xlsx"
 expected_sha256 <- "07ddea20d4b16a246b330084da4e681fefe90753a73b53bcb28ea4acfe3c71f2"
 
 utils::download.file(url, dest, mode = "wb")
-actual_sha256 <- as.character(openssl::sha256(file(dest)))
+# Hex string with no attributes (openssl >= 2.5 returns a classed raw vector).
+actual_sha256 <- paste(as.character(unclass(openssl::sha256(file(dest)))), collapse = "")
 if (identical(actual_sha256, expected_sha256)) {
   message("Source unchanged: SHA-256 matches.")
 } else {

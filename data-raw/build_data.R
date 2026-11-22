@@ -591,7 +591,8 @@ shared_mask <- alt(
   "on state property( or in state vehicles)?",
   "includ\\w* motor vehicles?"
 )
-cat_text <- str_replace_all(cat_charges$text, regex(shared_mask), " ")
+cat_text <- str_replace_all(cat_charges$text, fixed("\u2019"), "'")
+cat_text <- str_replace_all(cat_text, regex(shared_mask), " ")
 
 
 ## -----------------------------------------------------------------------------
@@ -720,7 +721,10 @@ topics <- bind_rows(
     "direct order", "carrying out an order", "\\bc9\\b", "\\bb6\\b", "chief'?s orders?",
     "orders? of (the |a )?(chief|sheriff|superior|supervisor)"
   ), mask = c(
-    "obedience to (all )?(the )?laws?[a-z ,&/]*",
+    paste0(
+      "obedience to (all )?(the )?laws?((,|,? and|,? &|/|;)? ?(ordinances?|rules|regulations|regs",
+      "|(general |written |departmental )?orders|(written )?directives))*"
+    ),
     "refus\\w* (to submit to|to take|to provide) (a |an )?(breath|blood|chemical|drug|urine)",
     "refus\\w* (or failure )?to work overtime"
   )),
@@ -743,7 +747,10 @@ topics <- bind_rows(
     "work expectations", "judge?ment", "unsatisfactory (work|performance)",
     "domestic violence investigations?", "dv rights", "search procedures", "records accountab",
     "inattentiveness"
-  ), mask = c("loss or careless control", "abusive language to (a )?supervisor")),
+  ), mask = c(
+    "loss or careless control", "abusive language to (a )?supervisor",
+    "inability to perform (his |her |their |of )?dut(y|ies)"
+  )),
   topic("Off-duty conduct and outside employment", c(
     "off[- ]?duty", "outside employment", "secondary employment", "extra[- ]?duty",
     "private business", "moonlight", "bad reputation", "criminal element",
@@ -964,8 +971,8 @@ category_counts <- discipline_charge_category |> count(charge_category, .drop = 
 category_counts
 stopifnot(
   identical(category_counts$n, c(
-    37L, 118L, 681L, 44L, 82L, 228L, 29L, 120L, 42L, 54L, 9L, 46L, 22L, 244L, 753L, 85L, 40L,
-    23L, 21L, 222L, 55L, 120L, 399L
+    37L, 118L, 681L, 44L, 82L, 228L, 29L, 120L, 42L, 54L, 9L, 46L, 22L, 254L, 720L, 85L, 40L,
+    23L, 20L, 222L, 55L, 120L, 419L
   )),
   !anyNA(discipline_charge_category),
   !anyDuplicated(discipline_charge_category),

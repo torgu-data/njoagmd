@@ -178,3 +178,25 @@ test_that("general charges get the fallback, and placeholders get no row", {
   expect_gt(length(placeholders), 0)
   expect_false(any(x$source_row %in% placeholders))
 })
+
+test_that("fixes found by the LLM pilot (2026-11-22)", {
+  # "Obedience to laws ..." is general, but its mask stops at the heading: a later
+  # "Insubordination" in the same list still counts
+  expect_categories(
+    "NJLEA0498",
+    "performance of duty, obedience to laws, ordinances rules and general orders, insubordination, managing sick leave",
+    c("Attendance and leave", "Insubordination and orders", "Neglect of duty and performance")
+  )
+  # Curly apostrophes read like straight ones
+  expect_categories(
+    "NJLEA0431",
+    paste(
+      "incompetence, inefficiency or failure to perform duties, neglect of duty, inattentive to duties,",
+      "asleep on duty, failure to comply with the sheriff\u2019s orders"
+    ),
+    c("Insubordination and orders", "Neglect of duty and performance"),
+    how = "starts"
+  )
+  # "Inability to perform duties", N.J.A.C. cause (3), is general, not neglect of duty (L3d-4)
+  expect_categories("NJLEA0507", "inability to perform duties", fallback)
+})
