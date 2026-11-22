@@ -1087,8 +1087,8 @@ category_counts <- discipline_charge_category |> count(charge_category, .drop = 
 category_counts
 stopifnot(
   identical(category_counts$n, c(
-    40L, 121L, 678L, 46L, 83L, 222L, 29L, 115L, 51L, 55L, 9L, 45L, 20L, 255L, 724L, 88L, 46L,
-    20L, 20L, 224L, 53L, 120L, 410L
+    43L, 121L, 676L, 46L, 87L, 220L, 29L, 117L, 50L, 55L, 9L, 45L, 21L, 256L, 724L, 88L, 48L,
+    20L, 20L, 226L, 52L, 117L, 408L
   )),
   !anyNA(discipline_charge_category),
   !anyDuplicated(discipline_charge_category),

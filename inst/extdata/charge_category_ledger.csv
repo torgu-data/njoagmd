@@ -32,7 +32,7 @@ Violation - Domestic Violence","Criminal conduct; Domestic violence","rules",""
 "NJLEA0002","Temporary Detention: Booking and Intake / Security and Control","Security and custody","rules",""
 "NJLEA0002","Unauthorized Absences","Attendance and leave","rules",""
 "NJLEA0002","Unauthorized absences, Medical policy and procedures, rules and Regulations","Attendance and leave; Fitness for duty","rules",""
-"NJLEA0002","Use of Positon, Confidential Information, Truthfulness","Computers and confidential information; Untruthfulness and falsification","rules",""
+"NJLEA0002","Use of Positon, Confidential Information, Truthfulness","Abuse of authority; Computers and confidential information; Untruthfulness and falsification","manual","Typo 'Use of Positon'"
 "NJLEA0003","Conduct Unbecoming","General misconduct (unspecified)","rules",""
 "NJLEA0003","Discrimination","Harassment and discrimination","rules",""
 "NJLEA0003","Indictable Offense","Criminal conduct","rules",""
@@ -102,7 +102,7 @@ Care of Agency Facility
 Reports and Bookings
 Counts
 Logbook
-Post Checks and Inspections","Neglect of duty and performance; Security and custody","rules",""
+Post Checks and Inspections","Equipment and property; Neglect of duty and performance; Security and custody","manual","'Care of Agency Facility': agency property, Equipment"
 "NJLEA0023","4A:2-2.3(a) 1 - Incompetency, Inefficiency or Failure to Perform Duties
 4A:2-2.3(a) 6 - Conduct Unbecoming a Public Employee
 4A:2-2.3(a) 12 - Other Sufficient Cause
@@ -127,7 +127,7 @@ All Other Conduct
 Prohibited Activity on Duty
 Inattentiveness to Duty
 Employee Entrance and Personal Property
-Personal Sell Phones/Employee Personal Property","Computers and confidential information; Improper contact with inmates; Neglect of duty and performance","rules",""
+Personal Sell Phones/Employee Personal Property","Improper contact with inmates; Neglect of duty and performance; Security and custody","manual","Typo 'Sell Phones': personal cell phones in a jail are Security, not Computers (L3d-14)"
 "NJLEA0023","4A:2-2.3(a) 1 - Incompetency, Inefficiency or Failure to Perform Duties
 4A:2-2.3(a) 6 - Conduct Unbecoming a Public Employee
 4A:2-2.3(a) 7 - Neglect of Duty
@@ -322,7 +322,7 @@ Standards of Conduct
 Fratenization
 Persons and Places of Bad Reputation Unbecoming Conduct
 All Other Conduct
-Associations","Off-duty conduct and outside employment","rules",""
+Associations","Improper contact with inmates; Off-duty conduct and outside employment","manual","Typo 'Fratenization'"
 "NJLEA0023","4A:2-2.3(a)6 - Conduct unbecoming a public employee
 4A:2-2.3(a) 11 – Other Sufficient Cause
 Code of Ethics
@@ -479,11 +479,11 @@ N.J.S.A 2C:24-4B(5) BIII- Knowingly Possess and/or View Less than 1,000 Items De
 "NJLEA0106","Policy Violation G.O. 06-07","General misconduct (unspecified)","rules",""
 "NJLEA0107","Insubordination","Insubordination and orders","rules",""
 "NJLEA0107","Performance of Duty, Obedience to laws, Prohibited Activity on Duty, Body Worn Camera, Mobie Video Recorder, Municipal Detention Facilty, Arrest and Transportation.","Equipment and property; Neglect of duty and performance; Security and custody","rules",""
-"NJLEA0107","Unthruthfulness, Insubordination","Insubordination and orders","rules",""
-"NJLEA0107","Untruthfullness; Negelct of Duty; Insubordiation","Untruthfulness and falsification","rules",""
+"NJLEA0107","Unthruthfulness, Insubordination","Insubordination and orders; Untruthfulness and falsification","manual","Typo 'Unthruthfulness'"
+"NJLEA0107","Untruthfullness; Negelct of Duty; Insubordiation","Insubordination and orders; Neglect of duty and performance; Untruthfulness and falsification","manual","Typos 'Negelct', 'Insubordiation'"
 "NJLEA0109","Department Rule Violations","General misconduct (unspecified)","rules",""
 "NJLEA0112","High Ethical Standards","General misconduct (unspecified)","rules",""
-"NJLEA0113","4.1.4Â Â Â Obedience to Laws and Rules Employees shall obey all laws, ordinances, rules, policies, and procedures, general orders and directives of the department. A violation shall constitute a class I offense. (SOP 3.01 Property Evidence Documentation) 4.6.1 Neglect of Duty. Failure to give suitable attention to the performance of duty. Examples include, but are not limited to: failure to take appropriate action on the occasion of a crime, disorder, or other or other act or condition deserving police attention; absence without leave; failure to report to duty at the time and place designated; unnecessary absence from the beat during a tour of duty; failure to perform duties or comply with the provisions prescribed in the police manual; failure to conform to the departments operating procedures. 4.1.2 Performance of Duty. All employees shall promptly perform their duties as required or directed by law, department rule, policy or directive, or by lawful order of a superior officer. All lawful duties required by a competent authority shall be performed as promptly as directed, notwithstanding the employeeâ’s general assignment of duties and responsibilities. A violation shall constitute a class I offense.","Attendance and leave; Criminal conduct; Insubordination and orders; Neglect of duty and performance","rules",""
+"NJLEA0113","4.1.4Â Â Â Obedience to Laws and Rules Employees shall obey all laws, ordinances, rules, policies, and procedures, general orders and directives of the department. A violation shall constitute a class I offense. (SOP 3.01 Property Evidence Documentation) 4.6.1 Neglect of Duty. Failure to give suitable attention to the performance of duty. Examples include, but are not limited to: failure to take appropriate action on the occasion of a crime, disorder, or other or other act or condition deserving police attention; absence without leave; failure to report to duty at the time and place designated; unnecessary absence from the beat during a tour of duty; failure to perform duties or comply with the provisions prescribed in the police manual; failure to conform to the departments operating procedures. 4.1.2 Performance of Duty. All employees shall promptly perform their duties as required or directed by law, department rule, policy or directive, or by lawful order of a superior officer. All lawful duties required by a competent authority shall be performed as promptly as directed, notwithstanding the employeeâ’s general assignment of duties and responsibilities. A violation shall constitute a class I offense.","Neglect of duty and performance","manual","Quoted rule text: crime, absence and lawful-order words are the rules' examples; SOP Property Evidence Documentation is Neglect (L5b)"
 "NJLEA0113","Conduct Unbecoming a Public Employee","General misconduct (unspecified)","rules",""
 "NJLEA0113","Conduct Unbecoming of Public Employee: Members and employees shall conduct their private and professional lives in such a manner as to avoid bringing the department into disrepute.","General misconduct (unspecified)","rules",""
 "NJLEA0113","Neglect of Duty; Performance of Duty","Neglect of duty and performance","rules",""
@@ -702,7 +702,7 @@ No county prosecutor employee may convey the impression that any person is in a 
 Failing to notify employer of conduct during arrest, Code of Ethics for County Prosecutors 7(B);
 Unlawful use or unlawful possess any drug to include prescription medication: Rules and Regulations 3:5.2;
 Possession and Consumption of Alcoholic Beverages and Drugs: Rules and Regulation 3:5.1;
-Duty of Conduct Toward Other Employees: Rules and Regulations 3:2.10.","Alcohol and drugs; Attendance and leave; Courtesy and conduct toward others; Criminal conduct; Equipment and property; Failure to report; Neglect of duty and performance","rules",""
+Duty of Conduct Toward Other Employees: Rules and Regulations 3:2.10.","Abuse of authority; Alcohol and drugs; Attendance and leave; Courtesy and conduct toward others; Criminal conduct; Equipment and property; Failure to report; Neglect of duty and performance","manual","'special position to influence' (Code of Ethics 4(F)): using one's position, Abuse"
 "NJLEA0178","Neglect of Duty: Rules and Regulations 1:4.11; 3:2.12","Neglect of duty and performance","rules",""
 "NJLEA0179","Abuse of Authority","Abuse of authority","rules",""
 "NJLEA0179","CONDUCT UNBECOMING","General misconduct (unspecified)","rules",""
@@ -761,7 +761,7 @@ Violation of Essex County Departmental Rules and Regulations:
 3:2.1 Prohibited Activities on Duty","Neglect of duty and performance","rules",""
 "NJLEA0188","CHARGES: N.J.A.C. 4A:2-2.3(a)(6): Conduct unbecoming a public employee; N.J.A.C. 4A:2-2.3(a)(12): Other sufficient cause;
 Violation of Department Rules and Regulations:
-3:1.32 Withholding information or giving false information; 3:1.40 Photographs, Videos, Sound Recordings; 3:7.7 Prohibition on Taking Photographs; 3:7.10 Report and Bookings; 3:10.5 Truthfulness","Neglect of duty and performance; Untruthfulness and falsification","rules",""
+3:1.32 Withholding information or giving false information; 3:1.40 Photographs, Videos, Sound Recordings; 3:7.7 Prohibition on Taking Photographs; 3:7.10 Report and Bookings; 3:10.5 Truthfulness","Computers and confidential information; Neglect of duty and performance; Untruthfulness and falsification","manual","'Photographs, Videos, Sound Recordings': recording devices, Computers (charge text only, L1)"
 "NJLEA0188","Conduct Unbecoming","General misconduct (unspecified)","rules",""
 "NJLEA0188","Conduct unbecoming","General misconduct (unspecified)","rules",""
 "NJLEA0188","Firearms Violation","Firearms and weapons","rules",""
@@ -877,7 +877,7 @@ Other Sufficient Causes (Obedience to Laws and Rules)","General misconduct (unsp
 AWOL (2 Counts), Electronic Communications, Obedience to Laws and Rules (2 Counts)
 Excessive Absenteeism, Other Sufficient Cause - 3 counts
 Incidents to Record, Department Email & Power DMS, Obedience to Laws & Rules
-Disobedience to Orders(2 Counts), Training (2 Counts), Obedience to Laws.","Attendance and leave; Computers and confidential information; Insubordination and orders; Training, certification and licensing","rules",""
+Disobedience to Orders(2 Counts), Training (2 Counts), Obedience to Laws.","Attendance and leave; Computers and confidential information; Equipment and property; Insubordination and orders; Training, certification and licensing","manual","'Incidents to Record' is the body-worn camera policy's list of incidents to record: BWC procedures are Equipment (L3d-8)"
 "NJLEA0194","Reporting Incidents (3 Counts)
 Obedience to Laws & Rules","Failure to report","rules",""
 "NJLEA0198","3:1.1 Standards of Conduct, 3:1.7 Obediance to Laws-Rules, 3:1.17 Drivers License, 3:9.3 Firearms","Firearms and weapons; Vehicles and driving","rules",""
@@ -899,7 +899,7 @@ Obedience to Laws & Rules","Failure to report","rules",""
 "NJLEA0199","Conduct Unbecoming a Public Employee, Misue of Public Property, & Confidential Information","Computers and confidential information; Equipment and property","rules",""
 "NJLEA0199","Conduct Unbecoming an Officer, Disobedience of Orders","Insubordination and orders","rules",""
 "NJLEA0199","Conduct in Public/ Private, Association w/ Criminal Element","Off-duty conduct and outside employment","rules",""
-"NJLEA0199","Conduct, Language, Performance, Police Image, and Conduct Unbecoming a Public Employee","Neglect of duty and performance","rules",""
+"NJLEA0199","Conduct, Language, Performance, Police Image, and Conduct Unbecoming a Public Employee","Courtesy and conduct toward others; Neglect of duty and performance","manual","Newark 'Language' heading: Courtesy and language"
 "NJLEA0199","Conviction of A Crime, Conduct in Public/ Private","Criminal conduct","rules",""
 "NJLEA0199","Criminal Law","Criminal conduct","rules",""
 "NJLEA0199","Criminal Law, Conduct in Public & Private, Conduct Unbecoming a Public Employee and Conviction of a Crime","Criminal conduct","rules",""
@@ -1052,7 +1052,7 @@ Repeated Violations of departmental Rules & Regulations; Neglect of Duty. New Je
 "NJLEA0234","Incompetency Insubordination Conduct Unbecoming a Public Employee Neglect of Duty","Insubordination and orders; Neglect of duty and performance","rules",""
 "NJLEA0234","Incompetency, Inefficency or Failure to Perfom Duties","Neglect of duty and performance","rules",""
 "NJLEA0234","Incompetency, Inefficency or Failure to Perfom Duties, Conduct Unbeoming, Neglect of Duty,","Neglect of duty and performance","rules",""
-"NJLEA0234","Incompetency, Insubordiation, Conduct Unbecoming, Neglect of Duty","Neglect of duty and performance","rules",""
+"NJLEA0234","Incompetency, Insubordiation, Conduct Unbecoming, Neglect of Duty","Insubordination and orders; Neglect of duty and performance","manual","Typo 'Insubordiation'"
 "NJLEA0234","Incompetency, Insubordination, Conduct Unbecoming, Neglect of Duty","Insubordination and orders; Neglect of duty and performance","rules",""
 "NJLEA0234","Incompetency, Insubordination, Conduct Unbecoming, Neglect of Duty and Other Sufficent Cause","Insubordination and orders; Neglect of duty and performance","rules",""
 "NJLEA0234","Incompetency, Insubordination, Conduct Unbecoming, Neglect of Duty and Other Sufficient Cause","Insubordination and orders; Neglect of duty and performance","rules",""
@@ -1092,7 +1092,7 @@ Obedience to Laws,Regulations and Orders,Leaving Assignment,Responsibilities in 
 "NJLEA0237","Conduct,Conuct Towards the Public,
 Obedience to Laws,Regulation and
 Orders,Neglect of Duty,Truthfulness,
-Incompetency,Inefficiency,or Failure to Perform Duties.Conduct Unbecomingn a Public Employee, Neglect of Duty,Other Sufficient Cause.","Neglect of duty and performance; Untruthfulness and falsification","rules",""
+Incompetency,Inefficiency,or Failure to Perform Duties.Conduct Unbecomingn a Public Employee, Neglect of Duty,Other Sufficient Cause.","Courtesy and conduct toward others; Neglect of duty and performance; Untruthfulness and falsification","manual","Typo 'Conuct Towards the Public'"
 "NJLEA0237","Conduct,Courtesy.","Courtesy and conduct toward others","rules",""
 "NJLEA0237","Conduct,Criminal Acts,Obedience to
 Laws,Regulations and Oreders,Intoxicants Off Duty,Traffic Laws,General causes.","Alcohol and drugs; Criminal conduct; Off-duty conduct and outside employment; Vehicles and driving","rules",""
@@ -1314,7 +1314,7 @@ On November 8, 2024, the Mercer County Prosecutor’s Office received notificati
 "NJLEA0285","N.J.S.A. 40A:14-147","General misconduct (unspecified)","rules",""
 "NJLEA0285","Neglect of Duty","Neglect of duty and performance","rules",""
 "NJLEA0286","Sexual Harrassment","Harassment and discrimination; Sexual misconduct","rules",""
-"NJLEA0287","1.Failure to Supervise 2.Failure to comply with proper orders 3.Failure to respond to a radio call or leaving police vehicle without advising desk officer.","Insubordination and orders; Neglect of duty and performance; Vehicles and driving","rules",""
+"NJLEA0287","1.Failure to Supervise 2.Failure to comply with proper orders 3.Failure to respond to a radio call or leaving police vehicle without advising desk officer.","Insubordination and orders; Neglect of duty and performance","manual","'leaving police vehicle without advising desk officer' is leaving a post, not driving"
 "NJLEA0288","Conduct Unbecoming a Public Employee; General Duties and Responsibilities of a Police Officer; General Conduct; All Other Conduct","Neglect of duty and performance","rules",""
 "NJLEA0288","Neglect of Duty","Neglect of duty and performance","rules",""
 "NJLEA0289","4A:2-2.3(a) Conduct unbecoming and violation of departmental rules and regualtions","General misconduct (unspecified)","rules",""
@@ -1373,7 +1373,7 @@ Failure to provide DV rights and afford relief to a DV victim.","Courtesy and co
 "NJLEA0322","Attempted Aggravated Sexual Assault","Criminal conduct; Sexual misconduct","rules",""
 "NJLEA0325","1. Violation of Department Rule and Reg III A.1(d) Failure to detect and arrest violators of the law
 2. Violation of Department Rule and Reg IV.A.1 Failure to promptly perform duties as required
-3. Violation of Department Rule and Reg Appendix A (Cooperation): Failure to maintain a good spirit of cooperation between the ranks.","Neglect of duty and performance","rules",""
+3. Violation of Department Rule and Reg Appendix A (Cooperation): Failure to maintain a good spirit of cooperation between the ranks.","Courtesy and conduct toward others; Neglect of duty and performance","manual","'cooperation between the ranks': conduct toward employees, Courtesy"
 "NJLEA0325","2C:21-4a Falsifying Records","Criminal conduct; Untruthfulness and falsification","rules",""
 "NJLEA0325","Conduct Unbecoming a Public Employee; Failure to Perform Duties","Neglect of duty and performance","rules",""
 "NJLEA0325","Conduct Unbecoming and neglect of duty","Neglect of duty and performance","rules",""
@@ -1410,7 +1410,7 @@ N.J.A.C. 4A:2-2.3(a)(12) Other sufficient cause - Violation of Department Rules 
 "NJLEA0332","Providing False Documentation","Untruthfulness and falsification","rules",""
 "NJLEA0332","Unprofessional Behavior","General misconduct (unspecified)","rules",""
 "NJLEA0332","Violating Firearms Policy","Firearms and weapons","rules",""
-"NJLEA0332","Violation of B-Scan Policy 3.24","General misconduct (unspecified)","rules",""
+"NJLEA0332","Violation of B-Scan Policy 3.24","Security and custody","manual","B-Scan is a full-body X-ray contraband scanner (intake screening): Security"
 "NJLEA0332","Violation of Electronic Devices/Internet Usage Policy 1-3.19","Computers and confidential information","rules",""
 "NJLEA0332","Violation of Uniform and Appearacne Policy 3.18","Equipment and property","rules",""
 "NJLEA0334","Created a hostile work environment","Harassment and discrimination","rules",""
@@ -1455,7 +1455,7 @@ N.J.A.C. 4A:2-2.3(a)(12) Other sufficient cause - Violation of Department Rules 
 "NJLEA0370","N.J.A.C. 4A2-2.3 (a) An employee may be subject to discipline for: 12. Other sufficient cause","General misconduct (unspecified)","rules",""
 "NJLEA0370","N.J.A.C. 4A2-2.3 (a) An employee may be subject to discipline for: 6. Conduct unbecoming an employee. 12. Other sufficient cause","General misconduct (unspecified)","rules",""
 "NJLEA0370","N.J.A.C. 4A2-2.3 (a) An employee may be subject to discipline for: 6. Conduct unbecoming an employee. 8. Misuse of public property, including motor vehicles. 12. Other sufficient cause","Equipment and property","rules",""
-"NJLEA0370","N.J.A.C: 2-6.2 Resignation not in good standing. Morris County Sheriff's Office - Failure to report absences from duty 5 consecutive days. Morris County Sheriff's Office Rules and Regulations Absences without notice 5 consecutive days.","Attendance and leave; Failure to report","rules",""
+"NJLEA0370","N.J.A.C: 2-6.2 Resignation not in good standing. Morris County Sheriff's Office - Failure to report absences from duty 5 consecutive days. Morris County Sheriff's Office Rules and Regulations Absences without notice 5 consecutive days.","Attendance and leave","manual","'Failure to report absences' is absence without notice (Attendance), not Failure to report"
 "NJLEA0372","Violated the Fitness for Duty Requirements","Fitness for duty","rules",""
 "NJLEA0373","Untruthfulness","Untruthfulness and falsification","rules",""
 "NJLEA0374","Untruthful/Candor","Untruthfulness and falsification","rules",""
@@ -1472,7 +1472,7 @@ N.J.A.C. 4A:2-2.3(a)(12) Other sufficient cause - Violation of Department Rules 
 "NJLEA0381","Neglect of Duty; False Report","Neglect of duty and performance; Untruthfulness and falsification","rules",""
 "NJLEA0381","Prohibited Activity On-Duty","General misconduct (unspecified)","rules",""
 "NJLEA0381","Violation of Dept. Search Procedures / Neglect of Duty","Neglect of duty and performance","rules",""
-"NJLEA0383","Liability for Negligence in the Care, Maintenance and Safekeeping of Property and Equipment","Equipment and property; Neglect of duty and performance","rules",""
+"NJLEA0383","Liability for Negligence in the Care, Maintenance and Safekeeping of Property and Equipment","Equipment and property","manual","Negligence in the care of equipment is Equipment only (as Neglect masks 'loss or careless control')"
 "NJLEA0383","Neglect of Duty","Neglect of duty and performance","rules",""
 "NJLEA0385","2C:21-6C(2) AND 2C:21-6H","Criminal conduct","rules",""
 "NJLEA0390","Conduct Unbecoming a Public Employee","General misconduct (unspecified)","rules",""
@@ -1502,7 +1502,7 @@ Other Sufficient Cause - Criminal Mischief
 Untruthfulness
 Obedience to laws and General Orders","Criminal conduct; Untruthfulness and falsification","rules",""
 "NJLEA0404","Indictable Offense","Criminal conduct","rules",""
-"NJLEA0405","G.O. Communications, G.O. Traf. Enforce. & Control G.O. Mobil Video Recorder G.O. Pursuit & Forcible Stop. G.O. Neglect of Duty, G.O. Knowl. Laws and Regs. G.O. Reporting, G.O. Obedience to Laws and Regulations; Manchester General Order","Neglect of duty and performance; Vehicles and driving","rules",""
+"NJLEA0405","G.O. Communications, G.O. Traf. Enforce. & Control G.O. Mobil Video Recorder G.O. Pursuit & Forcible Stop. G.O. Neglect of Duty, G.O. Knowl. Laws and Regs. G.O. Reporting, G.O. Obedience to Laws and Regulations; Manchester General Order","Equipment and property; Neglect of duty and performance; Vehicles and driving","manual","Typo 'Mobil Video Recorder'"
 "NJLEA0407","Conduct Unbecoming","General misconduct (unspecified)","rules",""
 "NJLEA0407","Failed to complete training","Training, certification and licensing","rules",""
 "NJLEA0407","Inmate Supervision Documenting UOF","Neglect of duty and performance; Security and custody; Use of force and physical abuse","rules",""
@@ -1595,7 +1595,7 @@ a. 12.8 Transporting citizens within guidelines of department directives and ord
 "NJLEA0438","Incompetency, Inefficiency, or failure to perform duties, Neglect of duty","Neglect of duty and performance","rules",""
 "NJLEA0439","Wayne Police Department Rule 3:6.2 'Substance Testing'","Alcohol and drugs","rules",""
 "NJLEA0440","Conduct Unbecoming: Operation of a vehicle in a reckless manner","Vehicles and driving","rules",""
-"NJLEA0440","Neglect of Duty, Multiple Policy Violations (C3 Mobile in car video policy, C-13 BWC policy, C-11 Cellular telephone policy, C-9 Communications Policy, Dir D2022-08 transport of persons inside police vehicles)","Computers and confidential information; Equipment and property; Neglect of duty and performance; Security and custody; Vehicles and driving","rules",""
+"NJLEA0440","Neglect of Duty, Multiple Policy Violations (C3 Mobile in car video policy, C-13 BWC policy, C-11 Cellular telephone policy, C-9 Communications Policy, Dir D2022-08 transport of persons inside police vehicles)","Computers and confidential information; Equipment and property; Neglect of duty and performance; Security and custody","manual","Dir. 2022-08 transport of persons in police vehicles is Security, not Vehicles"
 "NJLEA0440","Violation of Multiple Departmental Policies (C3 Mobile in car video policy, C-13 BWC policy, C-11 Cellular telephone policy)","Computers and confidential information; Equipment and property","rules",""
 "NJLEA0440","Yes, Neglect of Duty, Neglect of Supervision, Violation of Dept. Dating Policy, Untruthful/Lack of Candor","Neglect of duty and performance; Untruthfulness and falsification","rules",""
 "NJLEA0441","Michael Boudaher was in violation of the Woodland Park Police Department Rules and Regulations, specifically Discipline N.J.A.C. 4A:2-2.3 (a)1. Incompetencey, Inefficiency, or Failure to Perform Duties, 6. Conduct Unbecoming a Public Employee, 7. Neglect of Duty, and 12. Other Sufficient Cause. Off. Boudaher further violated the Woodland Park Police Department Rules and Regulations Chapter 3:7.14 Prohibited Activity On-Duty, Conducting Private Business and Soliciting Secondary Employment Interests.","Neglect of duty and performance; Off-duty conduct and outside employment","rules",""
@@ -1692,7 +1692,7 @@ Violation of Sparta Township Departmental Rules and Regulations:
 1:4.11 Incompetence
 3:1.5 Performance of duty
 3:7.5 Work expectation
-Extra Duty Employment- VII D. (Officer must remain outside of their vehicles on road details)","Neglect of duty and performance; Off-duty conduct and outside employment; Vehicles and driving","rules",""
+Extra Duty Employment- VII D. (Officer must remain outside of their vehicles on road details)","Neglect of duty and performance; Off-duty conduct and outside employment","manual","'outside of their vehicles on road details' is an extra-duty post rule, not driving (L5e)"
 "NJLEA0482","Insubordination","Insubordination and orders","rules",""
 "NJLEA0483","3rd Degree Theft by Deception","Criminal conduct","rules",""
 "NJLEA0483","Theft, falsifying government documents","Criminal conduct; Untruthfulness and falsification","rules",""
@@ -1755,7 +1755,7 @@ Extra Duty Employment- VII D. (Officer must remain outside of their vehicles on 
 "NJLEA0501","Neglect of Duty","Neglect of duty and performance","rules",""
 "NJLEA0501","RPD 8:1.10 - Knowingly and willfully making a false entry in any departmental report or record. RPD 8:1.22 - Conduct subversive of good order and the discipline of the Department.","Untruthfulness and falsification","rules",""
 "NJLEA0501","Vehicular Pursuit Policy Violations, Neglect of Duty, Unsafe Operation of Vehicle, Failure to Follow Motor Vehicle Laws","Neglect of duty and performance; Vehicles and driving","rules",""
-"NJLEA0502","Reporting requirements, cooperation in department investigation and negligent damage to public property.","Equipment and property; Failure to report; Neglect of duty and performance","rules",""
+"NJLEA0502","Reporting requirements, cooperation in department investigation and negligent damage to public property.","Equipment and property; Failure to report","manual","'negligent damage to public property' is Equipment only (as t0988)"
 "NJLEA0502","Sleeping on duty, neglect of duty and BWC violation","Equipment and property; Neglect of duty and performance","rules",""
 "NJLEA0502","Tardiness","Attendance and leave","rules",""
 "NJLEA0503","Conduct Unbecoming; Neglect of Duty; Response Guideline Policy Violation; General Responsibilities Rules and Regulations Violation; Prohibited Activity on Duty Rules and Regulations Violation","Neglect of duty and performance","rules",""
@@ -1772,9 +1772,9 @@ Extra Duty Employment- VII D. (Officer must remain outside of their vehicles on 
 "NJLEA0508","N.J.A.C 4A: 2-2.3(6) Conduct Unbecoming a Public Employee","General misconduct (unspecified)","rules",""
 "NJLEA0508","N.J.A.C. 4A:2-2.3(a)6 Conducting Unbecoming a public employee 1.4.1 V.A.7 Obedience to Laws and Rules","General misconduct (unspecified)","rules",""
 "NJLEA0509","Neglect of Duty; Insubordination","Insubordination and orders; Neglect of duty and performance","rules",""
-"NJLEA0509","Westfield Police Department Rules and Regulations 3:1.5, Duty Responsibilities, “employees of the department shall always be subject to duty, although periodically relieved of its routine performance. They shall, at all times, respond to the lawful orders of supervisors and other proper authorities, as well as calls for assistance from citizens. Proper action shall be taken whenever required” and 3:1.7, Performance of Duty, “all employees shall promptly perform their duties as required or directed by law, rules and regulations or written directive, or by lawful order of a superior officer. All lawful duties required by competent authority shall be performed promptly as directed, notwithstanding the general assignment of duties and responsibilities”.","Insubordination and orders; Neglect of duty and performance","rules",""
+"NJLEA0509","Westfield Police Department Rules and Regulations 3:1.5, Duty Responsibilities, “employees of the department shall always be subject to duty, although periodically relieved of its routine performance. They shall, at all times, respond to the lawful orders of supervisors and other proper authorities, as well as calls for assistance from citizens. Proper action shall be taken whenever required” and 3:1.7, Performance of Duty, “all employees shall promptly perform their duties as required or directed by law, rules and regulations or written directive, or by lawful order of a superior officer. All lawful duties required by competent authority shall be performed promptly as directed, notwithstanding the general assignment of duties and responsibilities”.","Neglect of duty and performance","manual","Quoted rule text: 'lawful orders' is part of the quoted duty rules"
 "NJLEA0513","Pending Court","","rules",""
-"NJLEA0518","Computer Criminal Access, Official Misconduct & Aggravated Assault upon L.E. Officer // Ptl. Scott Palmer came to police headquarters in an off-duty capacity at 04:25:21 hours. This was confirmed with our key fob master system. He accessed our department’s desktop computer in the squad room at 04:25:46 hours. Palmer then entered into our department’s InfoShare System at 04:30 hours; when he did this, he checked the name of a town resident. This was confirmed through an InfoShare Transaction Log Report audit search. Palmer then left headquarters and drove to the resident's home and banged on the front door. Once the resident came out on the front porch, Palmer began assaulting him. The Police arrived on sceen and a female Uniformed Officer attempted intercede, Palmer assaulted the Uniformed Officer.","Abuse of authority; Computers and confidential information; Criminal conduct; Equipment and property; Use of force and physical abuse","rules",""
+"NJLEA0518","Computer Criminal Access, Official Misconduct & Aggravated Assault upon L.E. Officer // Ptl. Scott Palmer came to police headquarters in an off-duty capacity at 04:25:21 hours. This was confirmed with our key fob master system. He accessed our department’s desktop computer in the squad room at 04:25:46 hours. Palmer then entered into our department’s InfoShare System at 04:30 hours; when he did this, he checked the name of a town resident. This was confirmed through an InfoShare Transaction Log Report audit search. Palmer then left headquarters and drove to the resident's home and banged on the front door. Once the resident came out on the front porch, Palmer began assaulting him. The Police arrived on sceen and a female Uniformed Officer attempted intercede, Palmer assaulted the Uniformed Officer.","Abuse of authority; Computers and confidential information; Criminal conduct","manual","Narrative: 'key fob' is evidence of entry; another officer interceded; the off-duty assault is Criminal (L3d-10)"
 "NJLEA0518","Neglect of Duty, Improper operation fo department vehicle, & Liability of department equipment.","Equipment and property; Neglect of duty and performance; Vehicles and driving","rules",""
 "NJLEA0518","Untruthful/Candor","Untruthfulness and falsification","rules",""
 "NJLEA0519","Conduct Unbecoming, insubordination, failing to cooperate, failing to supervise","Insubordination and orders; Neglect of duty and performance","rules",""
@@ -2186,7 +2186,7 @@ N.J.A.C. 2C:29-9A (1) – Contempt (4th degree);","Criminal conduct; Firearms an
 "NJLEA0530","Rules and Rgulations- Inefficiency; Performance of Duty ; Police Officers shall take appropriate action to enforce all federal, state and local laws coming within agency jurisdiction; Police Officer shall take appropriate action to detect and arrest violators of the law; Conduct Unbecoming of a public employee; Other sufficient causes","Neglect of duty and performance","rules",""
 "NJLEA0530","Standard Operating Procedures of Use of Force Policy-Core Principal#2; Critical decision-making and tactical deployment techniques include tactical communication and positioning. Use of Force Policy-Core Principal#2; De-escalation, the action of communicating verbally or non-verbally to reduce, stabilize or eliminate the immediacy of a threat. De-escalation may also be used to creat the time needed to allow the situation to resolve itself or to position additional resources to resolve the situation with the least amount of force necessary.","Use of force and physical abuse","rules",""
 "NJLEA0530","Standard Operating Procedures- Office of Internal Affairs shall receive immediate notice of Agency personnel in the hiring process or seeking employment with another law enforcement agency. Rules and Regulations-Report; No employes shall knowingly falsify any official report or enter or cause to be entered any inaccurate, false or improrper information on records of the agency.","Failure to report; Untruthfulness and falsification","rules",""
-"NJLEA0530","Verbal abuse of employee; Any improper conduct which violates common decency; Violation of a rule, regulation, policy, procedure, order or administrative decision; Unwelcomed sexual advances, request for sexual favors and or ther verbal or physical conduct, based on the gender of the employee, had been used for all purposes of or has had the affect of unreasonably intimidating, hostile or offensive working enviornment which includes-Inappropriately unwanted, offensive physical or verbal sexual advances and commnets; Gross sexual imposition such as touching fonding, grabbing or assault; Conduct unbecoming of a public employee; Discrimination that affects equal employment opportunity-includidng Sexual Harrassment; Other sufficient causes; All other Conduct-Misconduct by police officer; Prohibited Activity On-Duty-Taking any photographs, pictures, digital images that are not related to the job; Prohibited Activity On-Duty-Pursuing personal relationships with or without coercion created by an officer's official authority; Prohibited Activity On-Duty- Sexual Activiaty of any kind; Harassment in the Workplace; Conduct Unbecoming an Officer; Conduct toward other agency employees; Inefficiency; Reporting Violations of Laws, Ordinances, Rules and Written Directives; Cooperation; Standard of Conduct","Courtesy and conduct toward others; Criminal conduct; Failure to report; Harassment and discrimination; Neglect of duty and performance; Sexual misconduct","rules",""
+"NJLEA0530","Verbal abuse of employee; Any improper conduct which violates common decency; Violation of a rule, regulation, policy, procedure, order or administrative decision; Unwelcomed sexual advances, request for sexual favors and or ther verbal or physical conduct, based on the gender of the employee, had been used for all purposes of or has had the affect of unreasonably intimidating, hostile or offensive working enviornment which includes-Inappropriately unwanted, offensive physical or verbal sexual advances and commnets; Gross sexual imposition such as touching fonding, grabbing or assault; Conduct unbecoming of a public employee; Discrimination that affects equal employment opportunity-includidng Sexual Harrassment; Other sufficient causes; All other Conduct-Misconduct by police officer; Prohibited Activity On-Duty-Taking any photographs, pictures, digital images that are not related to the job; Prohibited Activity On-Duty-Pursuing personal relationships with or without coercion created by an officer's official authority; Prohibited Activity On-Duty- Sexual Activiaty of any kind; Harassment in the Workplace; Conduct Unbecoming an Officer; Conduct toward other agency employees; Inefficiency; Reporting Violations of Laws, Ordinances, Rules and Written Directives; Cooperation; Standard of Conduct","Courtesy and conduct toward others; Failure to report; Harassment and discrimination; Neglect of duty and performance; Sexual misconduct","manual","Quoted definition: 'assault' is in the definition of gross sexual imposition; no criminal charge"
 "NJLEA0531","Conduct unbecoming; misuse of public property; DWI and related offenses","Alcohol and drugs; Equipment and property; Vehicles and driving","rules",""
 "NJLEA0531","Conduct unbecoming; other sufficient cause (DUI and MV violation)","Alcohol and drugs; Vehicles and driving","rules",""
 "NJLEA0531","Conduct unbecoming; other sufficient cause (MV violation)","Vehicles and driving","rules",""
@@ -2217,7 +2217,7 @@ N.J.A.C. 2C:29-9A (1) – Contempt (4th degree);","Criminal conduct; Firearms an
 "NJLEA0536","Violation of a rule, regulation, policy, procedure, order or administrative decision.","General misconduct (unspecified)","rules",""
 "NJLEA0536","Violation of the State Policy Prohibiting Discrimination in the Workplace","Harassment and discrimination","rules",""
 "NJLEA0537","Abuse of Sick Leave, Theft","Attendance and leave; Criminal conduct","rules",""
-"NJLEA0537","Assault by Auto, Careless Driving, Use of Cell Phone While Driving, Failure to Report MV Accident, Failure to Notify the Division of Information to Which the Division Would Take Cognizance, Leaving the Scene of MV Accident, Failure to Take Appropritate Police Action, Off-Duty MVA Personal Vehicle (Guilty in Court), Intentionally Providing False Information During a Misconduct Investigation","Criminal conduct; Failure to report; Off-duty conduct and outside employment; Untruthfulness and falsification; Vehicles and driving","rules",""
+"NJLEA0537","Assault by Auto, Careless Driving, Use of Cell Phone While Driving, Failure to Report MV Accident, Failure to Notify the Division of Information to Which the Division Would Take Cognizance, Leaving the Scene of MV Accident, Failure to Take Appropritate Police Action, Off-Duty MVA Personal Vehicle (Guilty in Court), Intentionally Providing False Information During a Misconduct Investigation","Criminal conduct; Failure to report; Neglect of duty and performance; Off-duty conduct and outside employment; Untruthfulness and falsification; Vehicles and driving","manual","Typo 'Appropritate Police Action': failure to take police action is Neglect"
 "NJLEA0537","Assault, Questionable Conduct - On Duty, Disobey Written Order, Interfering With An Internal Investigation, Intentional False Statements, Questionable Conduct - Off Duty, Failure To Notify The Division Of Information To Which The Division Would Take Cognizance, Intentionally Providing False Information During A Misconduct Investigation, Use Of Position To Intimidate Or Gain Favor, Criminal Mischief, Off Duty Incident - Alcohol Related, Unprofessional Conduct Toward Other Law Enforcement Officers","Abuse of authority; Alcohol and drugs; Courtesy and conduct toward others; Criminal conduct; Failure to report; Insubordination and orders; Off-duty conduct and outside employment; Untruthfulness and falsification","rules",""
 "NJLEA0537","Attempting to Use Position to Intimidate and Gain Favor, Failure to Take Appropriate Police Action, Assault by Auto, Leaving the Scene of MV Accident, Intentional False Statements, Failure to Notify the Division of Information to Which the Division Would Take Cognizance, Off Duty Incident - Alcohol Related, Misleading Reports, Failure to Carry Duty Weapon, Questionable Conduct - Off Duty","Abuse of authority; Alcohol and drugs; Criminal conduct; Failure to report; Firearms and weapons; Neglect of duty and performance; Off-duty conduct and outside employment; Untruthfulness and falsification; Vehicles and driving","rules",""
 "NJLEA0537","Criminal Mischief, Inappropriate Actions Towards Another Member, Attitude and Demeanor","Courtesy and conduct toward others; Criminal conduct","rules",""
@@ -2255,7 +2255,7 @@ N.J.A.C. 2C:29-9A (1) – Contempt (4th degree);","Criminal conduct; Firearms an
 "NJLEA0537","Failure to Document Patrol Chart, Failure to Follow BWC Procedures, Questionable Conduct - On Duty","Equipment and property; Neglect of duty and performance","rules",""
 "NJLEA0537","Failure to Follow BWC Procedures, Failure to Follow MVR Procedures, Failure to Take Appropriate Police Action, Disobey Written Order, Intentionally Providing False Information During a Misconduct Investigation, Unsafe Operation of Troop Car, Failure to Follow Radio Procedures, Reporting Requirements","Equipment and property; Failure to report; Insubordination and orders; Neglect of duty and performance; Untruthfulness and falsification; Vehicles and driving","rules",""
 "NJLEA0537","Failure to Follow BWC Procedures, Failure to Take Appropriate Police Action, Providing False Information to the Communications Center, Falsification of Reports and Records, Disobey Written Order, Reporting Requirements, Failure to Accept Civilian Complaint, Unsafe/Improper Stop Procedures, Failure to Follow MVR Procedures, Improper Search","Abuse of authority; Equipment and property; Failure to report; Insubordination and orders; Neglect of duty and performance; Untruthfulness and falsification","rules",""
-"NJLEA0537","Failure to Safeguard - NJSP ID, Questionable Conduct - Off Duty, Failsification of Reports and Records","Equipment and property; Off-duty conduct and outside employment","rules",""
+"NJLEA0537","Failure to Safeguard - NJSP ID, Questionable Conduct - Off Duty, Failsification of Reports and Records","Equipment and property; Off-duty conduct and outside employment; Untruthfulness and falsification","manual","Typo 'Failsification'"
 "NJLEA0537","Falsification Of Reports And Records, Misleading Statements, Off Duty Incident - Alcohol Related, Unprofessional Conduct Toward Other Law Enforcement Officers, Questionable Conduct - Off Duty, Failure To Notify The Division Of Information To Which The Division Would Take Cognizance","Alcohol and drugs; Courtesy and conduct toward others; Failure to report; Off-duty conduct and outside employment; Untruthfulness and falsification","rules",""
 "NJLEA0537","Falsification Of Reports And Records, Theft, Questionable Conduct - On Duty","Criminal conduct; Untruthfulness and falsification","rules",""
 "NJLEA0537","Harassment, Questionable Conduct - Off Duty","Criminal conduct; Off-duty conduct and outside employment","rules",""
@@ -2264,7 +2264,7 @@ N.J.A.C. 2C:29-9A (1) – Contempt (4th degree);","Criminal conduct; Firearms an
 "NJLEA0537","Inappropriate Actions - On Duty, Disobey Written Order, Culpable Inefficient Supervision, Conspire to Engage in Misconduct, Disobey a Direct Order","Insubordination and orders; Neglect of duty and performance","rules",""
 "NJLEA0537","Inappropriate Actions - On Duty, Illegal Search","Abuse of authority","rules",""
 "NJLEA0537","Inappropriate Actions - On Duty, Left Assigned Area or Post Without Permission, Unjustified Motor Vehicle Stop, Unsafe/Improper Stop Procedures, Failure to Follow MVR Procedures, Failure to Follow BWC Procedures, Disobey a Direct Order","Abuse of authority; Equipment and property; Insubordination and orders; Neglect of duty and performance","rules",""
-"NJLEA0537","Inappropriate Actions Towards Another Member, Disobey Written Order, Intentionally Providing False Information During a Misconduct Investigation","Insubordination and orders; Untruthfulness and falsification","rules",""
+"NJLEA0537","Inappropriate Actions Towards Another Member, Disobey Written Order, Intentionally Providing False Information During a Misconduct Investigation","Courtesy and conduct toward others; Insubordination and orders; Untruthfulness and falsification","manual","'Inappropriate Actions Towards Another Member': conduct toward employees, Courtesy"
 "NJLEA0537","Indictable Crime","Criminal conduct","rules",""
 "NJLEA0537","Intentional False Statements","Untruthfulness and falsification","rules",""
 "NJLEA0537","Misleading Statements, Inappropriate Actions - Off Duty, Violation of Traffic Law, Careless Driving, Leaving the Scene of MV Accident","Off-duty conduct and outside employment; Untruthfulness and falsification; Vehicles and driving","rules",""
@@ -2305,7 +2305,7 @@ N.J.A.C. 2C:29-9A (1) – Contempt (4th degree);","Criminal conduct; Firearms an
 "NJLEA0538","Conduct Unbecoming an Officer & Off Duty","Off-duty conduct and outside employment","rules",""
 "NJLEA0538","Neglect of Duty & General Duties & Responsiblilities","Neglect of duty and performance","rules",""
 "NJLEA0538","Prohibited Activity on Duty, Availabilty White on Duty","Neglect of duty and performance","rules",""
-"NJLEA0538","Unsatisfactory Performance & Use & care of Police Veh.","Neglect of duty and performance","rules",""
+"NJLEA0538","Unsatisfactory Performance & Use & care of Police Veh.","Neglect of duty and performance; Vehicles and driving","manual","Abbreviation 'Police Veh.': use and care of an agency vehicle (L5e)"
 "NJLEA0539","1. Incompetency, Inefficiency, or Failure to Perform Duties
 12. Other Sufficient Cause
 HR: 19.7 E1 Violation of a rule, regulation, policy, procedure, order, statute or administrative decision
@@ -2376,8 +2376,8 @@ or property.","Computers and confidential information; Insubordination and order
 "NJLEA0539","Policy Violation: Loss or careless control of firearms and related equipment; Violation of a rule, regulation, policy, procedure, order, statute or administrative decision.","Firearms and weapons","rules",""
 "NJLEA0539","Policy Violation: Prohibiting Discrimination in the Workplace; Conduct unbecoming a public employee; Discrimination that affects equal employment opportunity (as defined in N.J.A.C. 4A:7-1.1), including sexual harassment","Harassment and discrimination","rules",""
 "NJLEA0541","Failure to investigate (1:4.21)
-Failure to follow directive – Late Accident Report (Directive 108)","Attendance and leave; Insubordination and orders; Neglect of duty and performance; Vehicles and driving","rules",""
-"NJLEA0541","Interview, Interrogation, compliance with Constitutional requirements policy","General misconduct (unspecified)","rules",""
+Failure to follow directive – Late Accident Report (Directive 108)","Insubordination and orders; Neglect of duty and performance","manual","'Late Accident Report' is late paperwork, not attendance or driving"
+"NJLEA0541","Interview, Interrogation, compliance with Constitutional requirements policy","Abuse of authority","manual","Interrogation, compliance with constitutional requirements policy: an improper seizure, Abuse (as L5e)"
 "NJLEA0541","Neglect of Duty
 Obedience to Laws, Domestic Violence Investigations","Neglect of duty and performance","rules",""
 "NJLEA0541","Neglect of Duty (1:4.21)
