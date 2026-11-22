@@ -563,21 +563,31 @@ cat_charges <- discipline |>
 
 ## -----------------------------------------------------------------------------
 cat_quirks <- tribble(
-  ~agency_id,  ~pattern,                          ~replacement,
-  "NJLEA0395", "^03:05\\.8$",                     "3:5.8 truthfulness",
-  "NJLEA0529", "2c: ?39-4-50",                    "39:4-50",
-  "NJLEA0529", "2c: ?(?=39 ?:)",                  "",
-  "NJLEA0529", "2c: ?20-20-11",                   "2c:20-11",
-  "NJLEA0529", "2c: ?29-11(?=f\\. shoplifting)",  "2c:20-11"
+  ~agency_id,  ~pattern,                                          ~replacement,                     ~seen_at,
+  "NJLEA0395", "^03:05\\.8$",                                     "3:5.8 truthfulness",             NA,
+  "NJLEA0240", "3:4\\.3 - reports|reports \\[3:4\\.3\\]",            "3:4.3 falsification of records", "NJLEA0476",
+  "NJLEA0529", "2c: ?39-4-50",                                    "39:4-50",                        NA,
+  "NJLEA0529", "2c: ?(?=39 ?:)",                                  "",                               NA,
+  "NJLEA0529", "2c: ?20-20-11",                                   "2c:20-11",                       NA,
+  "NJLEA0529", "2c: ?29-11(?=f\\. shoplifting)",                  "2c:20-11",                       NA
 )
 for (i in seq_len(nrow(cat_quirks))) {
   at <- cat_charges$agency_id == cat_quirks$agency_id[i]
+  seen <- cat_charges$agency_id %in% cat_quirks$seen_at[i]
   hit <- str_detect(cat_charges$text, regex(cat_quirks$pattern[i]))
-  stopifnot(any(hit & at), !any(hit & !at))
+  stopifnot(any(hit & at), !any(hit & !at & !seen))
   cat_charges$text[at] <- str_replace_all(
     cat_charges$text[at], regex(cat_quirks$pattern[i]), cat_quirks$replacement[i]
   )
 }
+
+
+## -----------------------------------------------------------------------------
+jjc <- cat_charges$agency_id == "NJLEA0539"
+stopifnot(any(str_detect(cat_charges$text[jjc], "19\\.7")))
+cat_charges$text[jjc] <- str_replace_all(
+  cat_charges$text[jjc], "\\b([a-e])\\.? ?(\\d{1,2})\\b", "hr197\\1\\2"
+)
 
 
 ## -----------------------------------------------------------------------------
@@ -588,7 +598,7 @@ shared_mask <- alt(
     "(persons?|people|others)( (and|or|and/or|/) ?(damage to )?(the )?property)?"
   ),
   "(result(ing|s)?|resulted) in [^.;]{0,40}?(damage to )?property",
-  "on state property( or in state vehicles)?",
+  "(on|of) state property( or in state vehicles)?",
   "includ\\w* motor vehicles?"
 )
 cat_text <- str_replace_all(cat_charges$text, fixed("\u2019"), "'")
@@ -608,14 +618,16 @@ topics <- bind_rows(
     "deprivation of (civil )?rights", "gratuit", "\\bgifts?\\b", "(private|personal) gain",
     "compromis\\w* (criminal|traffic)", "compromis\\w* (an? |the )?investigation",
     "(improper|illegal|unlawful) search", "search and seizure", "official misconduct", "brib",
-    "position to intimidate"
+    "position to intimidate", "(unlawful|improper) orders?",
+    "unjustified (motor vehicle|mv|traffic) stops?"
   )),
   topic("Alcohol and drugs", c(
     "alcohol", "intoxica", "drunk", "\\bdwi\\b", "\\bdui\\b", "under the influence", "liquor",
     "breath(alyzer)? (test|sample)", "blood (test|sample)", "chemical test", "open container",
     "\\bdrugs?\\b", "narcotic", "controlled (dangerous )?substance", "\\bcds\\b", "marijuana",
     "cannabis", "cocaine", "heroin", "paraphernalia", "prescription", "substance abuse",
-    "\\bbeverages?\\b", "\\bbeer\\b", "use,? possession,? or sale of any", "(substance|drug) testing"
+    "\\bbeverages?\\b", "\\bbeer\\b", "use,? possession,? or sale of any", "(substance|drug) testing",
+    "drinking", "\\bintox"
   )),
   topic("Attendance and leave", c(
     "attendance", "absen(t|ce|ces|teeism)", "\\bawol\\b", "\\bsick", "tard(y|iness)", "lateness",
@@ -623,8 +635,9 @@ topics <- bind_rows(
     "resign\\w* (not in good standing|without)", "leave of absence", "\\bleave\\b", "overtime",
     "time ?clock", "report(ing)? (late|for duty|to duty|to work)",
     "fail\\w* to report (for|to) (duty|work)", "call(ing)?[- ]?(out|off)", "\\bfmla\\b",
-    "failure to return", "proof of illness", "illness", "malinger"
-  ), mask = c("employment application, attendance", "leaving the scene")),
+    "failure to return", "proof of illness", "illness", "malinger", "punctual", "puncual",
+    "convalescen", "absens"
+  ), mask = c("employment,? application,? attendance", "leaving the scene")),
   topic("Computers and confidential information", c(
     "computer", "database", "\\bcjis\\b", "\\bncic\\b", "\\bscic\\b",
     "\\bmvc (records|inquir|database|system|look)", "e-?mail", "\\binternet\\b",
@@ -632,7 +645,7 @@ topics <- bind_rows(
     "\\bphones?\\b", "telephones?", "confidential", "disclos", "dissemin", "divulg",
     "release of (information|records)", "public statement", "publicity", "\\bmedia\\b",
     "facebook", "instagram", "twitter", "infoshare", "records access", "electronic transmission",
-    "recording devices?"
+    "recording devices?", "social network", "web ?page"
   ), mask = c(
     "phone while driving",
     "loss or careless control of keys, pagers, beepers,? or cellular telephone",
@@ -647,9 +660,10 @@ topics <- bind_rows(
     ),
     "unprofessional conduct (toward|towards)", "obscen", "profan", "\\bcurs(e|ing)\\b", "vulgar",
     "offensive language", "abusive language", "insulting", "disparag", "verbal(ly)? abus",
-    "\\brude", "fighting", "creating a disturbance", "treatment of (the )?public"
+    "\\brude", "fighting", "creating a disturbance", "treatment of (the )?public",
+    "criticism of (\\w+ )?(acts|orders)"
   ), mask = c(
-    "disrespect or use of insulting or abusive language to (a )?supervisor",
+    "disrespect,? or use of insulting or abusive language to (a )?supervisor",
     "with respect to", "in respect", "obscene (material|image|photo)"
   )),
   topic("Criminal conduct", c(
@@ -659,17 +673,21 @@ topics <- bind_rows(
     "official misconduct", "terroristic", "endanger\\w* (the )?wel+fare", "\\bassault",
     "contempt", "stalking", "burglar", "robbery", "homicide", "manslaughter", "conspiracy",
     "brib", "extortion", "tampering with (physical )?evidence", "obstruct\\w* (the )?administration",
-    "hindering"
+    "hindering", "endanger\\w* (an? )?injur\\w* victim"
   ), mask = c(
     "arrest(s)?,? (and|&) (detention|transport\\w*|processing)", "arrest procedures?",
     "in any arrest or investigation", "assisting criminals", "criminal element", "crime scene",
     "(criminal|traffic) (or|and) (criminal|traffic) cases", "assaulting or resisting authority",
     "(first|second|third|1st|2nd|3rd) offen[cs]e", "class [ivx0-9]+ offen[cs]e",
-    "(dwi|dui) and related offen[cs]es", "report(ing)? (a |the )?theft"
+    "(dwi|dui) and related offen[cs]es", "report(ing)? (a |the )?theft",
+    "compromis\\w* (\\w+ )?criminal (\\w+ )?cases?", "report(ing)? (of )?(a |the )?crimes?",
+    "arrest violators", "conviction of (driving while intoxicated|driving under|dwi|dui)",
+    "(dwi|dui) conviction"
   )),
   topic("Domestic violence",
-    c("domestic (violence|dispute|incident|abuse)", "\\bdv\\b", "restraining order", "\\b[tf]ro\\b"),
-    mask = c("domestic violence investigations?", "dv rights")
+    c("domestic (violence|dispute|incident|abuse)", "\\bdv\\b", "\\bd\\.v\\.", "restraining order",
+      "\\b[tf]ro\\b"),
+    mask = c("domestic violence investigations?", "dv rights", "dv victims?")
   ),
   topic("Equipment and property", c(
     "propert(y|ies)", "equipment", "\\bequip\\b", "\\bradios?\\b", "\\bkeys?\\b", "handcuff",
@@ -677,7 +695,9 @@ topics <- bind_rows(
     "mobile video", "uniform", "appearance", "grooming", "\\bbadge", "credentials", "\\bid card",
     "\\bnjsp id\\b", "\\bmace\\b", "pepper spray", "safeguard"
   ), mask = c(
-    "safeguard\\W+(\\w+\\W+){0,3}(weapon|firearm|gun)", "uniformed", "not in uniform",
+    "safeguard\\W+(\\w+\\W+){0,3}(weapon|firearm|gun)", "safeguard\\W+(\\w+\\W+){0,2}(troop car|vehicle)",
+    "(firearms?|weapons?) and related equipment", "radio calls?", "property evidence",
+    "uniformed", "not in uniform",
     "in uniform", "uniform crime", "court appearance",
     "personal cell phones/employee personal property",
     "(private|personal|another'?s?|other'?s?|immovable|movable|stolen) property",
@@ -687,20 +707,26 @@ topics <- bind_rows(
     "fail\\w* to (immediately |promptly |properly )?(report|notify|disclose|inform)",
     "report(ing)? requirements?", "report(ing|s)? (of )?off[- ]duty incidents?",
     "duty to (self-?)?report", "self-?report", "notification of",
-    "report(ing)? (of )?police contact", "\\bd9\\b"
+    "report(ing)? (of )?police contact", "\\bd9\\b", "self[- ]report",
+    "report(ing)? (of )?(a |the )?crimes?", "reporting (unusual )?incidents",
+    "prompts? reports? of (sickness|illness|injur)", "report(ing)? (of )?violations",
+    "immediate notice"
   ), mask = c("fail\\w* to report (for|to) (duty|work)", "notify (dispatch|communications)")),
   topic("Firearms and weapons", c(
     "firearm", "weapon", "\\bguns?\\b", "handgun", "pistol", "rifle", "shotgun", "ammunition",
-    "\\bammo\\b", "holster", "discharg", "\\bd6c\\b"
-  ), mask = c("discharg\\w* (from|of) (employment|duty|duties|service)", "honorabl\\w* discharg")),
+    "\\bammo\\b", "holster", "discharg", "\\bd6c\\b", "conducted energy", "\\btasers?\\b", "\\bced\\b"
+  ), mask = c(
+    "discharg\\w* (from|of) (employment|duty|duties|service)", "honorabl\\w* discharg",
+    "discharge (of )?(ones?|one's|his|her|their) dut"
+  )),
   topic("Fitness for duty", c(
     "fit(ness)? for duty", "unfit", "incapacity to discharge", "mental or physical disability",
     "medical (policy|clearance|evaluation|examination)", "psychological (evaluation|exam)"
   )),
   topic("Harassment and discrimination", c(
     "discriminat", "retaliat", "hostile (work|working)? ?environment", "\\bbias", "\\beeo\\b",
-    "equal employment", "differential treatment", "sexual harass", "harass\\w* in the workplace",
-    "workplace harass", "\\bracis", "\\bracial", "\\bethnic", "\\bslurs?\\b", "derogatory",
+    "equal employment", "differential treatment", "sexual harr?ass", "harr?ass\\w* in the workplace",
+    "workplace harr?ass", "\\bracis", "\\bracial", "\\bethnic", "\\bslurs?\\b", "derogatory",
     "protected class"
   )),
   topic("Improper contact with inmates", c(
@@ -719,7 +745,8 @@ topics <- bind_rows(
       "written |verbal |any |all )?(\\w+'?s? )?(orders?|directives?|instructions?|commands?)"
     ),
     "direct order", "carrying out an order", "\\bc9\\b", "\\bb6\\b", "chief'?s orders?",
-    "orders? of (the |a )?(chief|sheriff|superior|supervisor)"
+    "orders? of (the |a )?(chief|sheriff|superior|supervisor)", "chain of command",
+    "(?<!un)lawful orders?", "violation of orders\\b"
   ), mask = c(
     paste0(
       "obedience to (all )?(the )?laws?((,|,? and|,? &|/|;)? ?(ordinances?|rules|regulations|regs",
@@ -743,18 +770,28 @@ topics <- bind_rows(
     ),
     "improper(ly)? (handling|investigation|processing|inventory)", "incomplete",
     "reports? (and|&) bookings?", "probationary", "duty responsibilities",
-    "patrol officer responsibilities", "general responsibilities", "competen(ce|cy)",
+    "patrol officer responsibilities", "general responsibilities", "responsibilities in general", "competen(ce|cy)",
     "work expectations", "judge?ment", "unsatisfactory (work|performance)",
     "domestic violence investigations?", "dv rights", "search procedures", "records accountab",
-    "inattentiveness"
+    "inattentiveness", "fail\\w* to supervise", "general duties",
+    "(lieutenant|sergeant|captain|supervisor'?s?|officer'?s?) responsibilit",
+    "responsibilit\\w* of (a |an |the )?(ranking |police |patrol |superior |commanding )?officers?",
+    "duty responsibilit", "distract(er|or)s?", "availab\\w* (while|whi?te) on duty",
+    "command of (the )?scene", "evidence (bag|handling|packaging|documentation|collection)",
+    "(collection|preservation) (and preservation )?of evidence", "property evidence",
+    "traffic enforcement", "stop procedures?", "call(ed)? in (an? )?(mv|motor vehicle) stop"
   ), mask = c(
     "loss or careless control", "abusive language to (a )?supervisor",
-    "inability to perform (his |her |their |of )?dut(y|ies)"
+    "(in)?abilit(y|ies) to perform (his |her |their |of )?dut(y|ies)",
+    "improper(ly)? handling of (a |the )?(firearm|weapon|gun|equipment)s?",
+    "neglect of (a )?child(ren)?", "fail\\w* to complete (\\w+ )?training",
+    "fail\\w* to conduct (him|her|them)sel(f|ves)", "unjustified (motor vehicle|mv|traffic) stops?"
   )),
   topic("Off-duty conduct and outside employment", c(
     "off[- ]?duty", "outside employment", "secondary employment", "extra[- ]?duty",
     "private business", "moonlight", "bad reputation", "criminal element",
-    "questionable associations?", "\\bsocialization\\b", "association with"
+    "questionable associations?", "\\bsocialization\\b", "association with",
+    "unauthorized employment", "private conduct"
   ), mask = c(
     "off[- ]?duty (firearm|weapon|holster|gun|handgun)s?", "on ?(and|or|/|&) ?off[- ]?duty",
     "report(ing|s)? (of )?(an )?off[- ]duty incidents?",
@@ -766,13 +803,17 @@ topics <- bind_rows(
     "security (assignment|tour|round|check|post)", "tour rounds", "suicide", "booking and intake",
     "temporary detention",
     "transport\\w* (of )?(inmates?|prisoners?|persons|detainees?|arrestees?|citizens)",
-    "possession of (a )?cell ?phone", "personal cell phones", "ps\\.cus\\."
+    "possession of (a )?cell ?phone", "personal cell phones", "ps\\.cus\\.", "detention facil",
+    "inmate supervision", "post checks"
   ), mask = c("child custody", "troop transportation")),
   topic("Sexual misconduct", c(
     "sexual", "\\bsex\\b", "\\bprea\\b", "lewd", "indecent", "pornograph",
     "child (sexual abuse|exploitation)", "intimate (parts|images)", "invasion of privacy",
     "prostitut", "\\brape\\b"
-  ), mask = "sexual orientation"),
+  ), mask = c(
+    "sexual orientation",
+    "equal employment opportunity[^;]{0,60}?includ\\w* (racial and )?sexual harr?ass\\w*"
+  )),
   topic("Training, certification and licensing",
     c("training", "\\bacademy\\b", "\\bftos?\\b", "certif", "\\bptc\\b", "licens", "\\bqualif"),
     mask = c(
@@ -783,7 +824,8 @@ topics <- bind_rows(
   topic("Untruthfulness and falsification", c(
     "untruth", "truthful", "candor", "\\blie(s|d)?\\b", "\\blying\\b", "\\bfalse", "falsif",
     "misleading", "mislead", "misrepresent", "deceit", "dishonest", "fabricat",
-    "tamper\\w* with (\\w+ )?(public )?(records?|reports?|documents?|information)", "inaccurate",
+    "tamper\\w* with (\\w+ )?(public )?(records?|reports?|documents?|information)",
+    "tamper\\w* with (physical )?evidence", "destruction of evidence",
     "\\bc8\\b", "fictitious", "ficticious", "perjury", "forg(ery|ed)", "withholding information",
     "divulge relevant information"
   ), mask = "false (arrest|imprisonment|alarm)"),
@@ -795,6 +837,7 @@ topics <- bind_rows(
     "inappropriate physical contact", "de-?escalat", "descal", "\\buof\\b", "interce(de|ssion)"
   ), mask = c(
     "use of force (policy )?addendum b", "(task|work|police|labor) force", "in force",
+    "verbal(ly)? abuse of (an? )?(inmate|incarcerated|prisoner|patient|resident|arrestee|detainee|juvenile|youth|person|employee)",
     "\\bforced? (entry|to)"
   )),
   topic("Vehicles and driving", c(
@@ -802,8 +845,10 @@ topics <- bind_rows(
     "pursuit", "accident", "crash", "collision", "traffic", "speeding", "reckless", "troop car",
     "patrol car", "police car", "cruiser", "seat ?belt", "\\blanes?\\b", "\\byield\\b",
     "leaving the scene", "troop transportation", "insurance card", "parking", "code 2",
-    "emergency (response|driving|operation)", "urgent/immediate calls", "\\bmv\\b"
+    "emergency (response|driving|operation)", "urgent/immediate calls", "\\bmv\\b",
+    "vehicular", "sirens?", "red lights?"
   ), mask = c(
+    "traffic enforcement( and control)?", "(motor vehicle|mv|traffic) stops?", "stop procedures?",
     "in state vehicles?", "injury, abuse,? or accident",
     "(criminal|traffic) (or|and) (criminal|traffic) cases",
     "traffic (tickets?|summons\\w*|complaints?)", "reckless (disregard|endanger)",
@@ -822,7 +867,7 @@ colnames(topic_hits) <- topics$category
 ## -----------------------------------------------------------------------------
 criminal_context <- str_detect(cat_text, alt(
   "domestic", "off[- ]?duty", "arrest", "criminal", "terroristic", "contempt", "2c ?:",
-  "disorderly", "stalking", "\\bdv\\b", "mischief"
+  "disorderly", "stalking", "\\bdv\\b", "mischief", "assault", "offensive touching"
 ))
 bare_harassment <- str_detect(cat_text, "harr?ass") &
   !str_detect(cat_text, "sexual harass|harr?ass\\w* in the workplace|workplace harr?ass")
@@ -885,14 +930,14 @@ statute_topics <- tribble(
 stopifnot(all(unlist(str_split(statute_topics$topics[statute_topics$topics != ""], ";")) %in% category_levels))
 
 statute_re <- paste0(
-  "\\b(2c|39) ?: ?(\\d{1,2}) ?- ?(\\d{1,3})(\\.\\d+)?[a-z]?",
+  "\\b(2c|39) ?: ?(\\d{1,2}) ?- ?(\\d{1,3})(\\.\\d+[a-z]?)?",
   "( ?\\( ?([a-z]) ?\\)| ?([a-z])\\b)?( ?\\( ?(\\d+) ?\\))?"
 )
 read_statutes <- function(s) {
   m <- str_match_all(s, statute_re)[[1]]
   sub <- coalesce(m[, 7], m[, 8])
   tibble(
-    section = paste0(m[, 2], ":", m[, 3], "-", m[, 4], coalesce(m[, 5], "")),
+    section = paste0(m[, 2], ":", m[, 3], "-", m[, 4], str_remove(coalesce(m[, 5], ""), "[a-z]$")),
     sub = if_else(!is.na(sub) & sub == "a" & !is.na(m[, 10]), paste0("a(", m[, 10], ")"), sub)
   )
 }
@@ -930,7 +975,7 @@ general_wording <- alt(
   "violation of (\\w+ ){0,4}(rules?|regulations?|polic(y|ies)|procedures?|directives?|general orders?|sops?|guidelines?|standards?)",
   "rules? (and|&|ad) regulations?", "\\brules?\\b", "\\bregs\\b", "regulations?", "polic(y|ies)",
   "procedures?", "directives?", "infraction", "obedience to", "observance of laws", "other suff",
-  "general causes?", "inability to perform", "\\bc11\\b", "\\be1\\b", "\\bd7\\b",
+  "general causes?", "(in)?abilit(y|ies) to perform", "\\bc11\\b", "\\be1\\b", "\\bd7\\b",
   "safety (and|&|/) ?security", "misconduct", "improper conduct", "unprofessional",
   "inappropriate (conduct|behavior|actions?)", "questionable conduct", "conduct subversive",
   "prejudicial", "immoral", "good order", "40a: ?14-147", "morale", "conduct in public",
@@ -971,8 +1016,8 @@ category_counts <- discipline_charge_category |> count(charge_category, .drop = 
 category_counts
 stopifnot(
   identical(category_counts$n, c(
-    37L, 118L, 681L, 44L, 82L, 228L, 29L, 120L, 42L, 54L, 9L, 46L, 22L, 254L, 720L, 85L, 40L,
-    23L, 20L, 222L, 55L, 120L, 419L
+    40L, 121L, 678L, 46L, 83L, 222L, 29L, 115L, 51L, 55L, 9L, 45L, 20L, 255L, 724L, 88L, 46L,
+    20L, 20L, 224L, 53L, 120L, 410L
   )),
   !anyNA(discipline_charge_category),
   !anyDuplicated(discipline_charge_category),

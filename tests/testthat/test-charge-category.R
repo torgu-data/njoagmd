@@ -200,3 +200,38 @@ test_that("fixes found by the LLM pilot (2026-11-22)", {
   # "Inability to perform duties", N.J.A.C. cause (3), is general, not neglect of duty (L3d-4)
   expect_categories("NJLEA0507", "inability to perform duties", fallback)
 })
+
+test_that("decisions from the full LLM review (2026-11-22)", {
+  # Failing to report a crime is failure to report, not criminal conduct
+  expect_categories("NJLEA0199", "report a crime, conduct unbecoming a public employee, and neglect of duty",
+                    c("Failure to report", "Neglect of duty and performance"))
+  # A DWI conviction is not criminal conduct (Title 39)
+  expect_categories("NJLEA0037", "professional conduct 5.1;",
+                    c("Alcohol and drugs", "Untruthfulness and falsification", "Vehicles and driving"), how = "starts")
+  # "Offensive touching" is the criminal harassment offense
+  expect_categories("NJLEA0338", "harrassment through offensive touching", "Criminal conduct")
+  # Secaucus PD's rule 3:4.3 "Reports" is about falsified records (its 2020 Rules and Regulations)
+  expect_categories("NJLEA0240", "obedience to laws, ordinances, rules and written directives [3:1.3], reports [3:4.3] & all other conduct [3:7.15]",
+                    "Untruthfulness and falsification")
+  # Orders: obeying is insubordination, issuing unlawful orders is abuse of authority
+  expect_categories("NJLEA0459", "chain of command, obedience to laws, rules, and written directives",
+                    "Insubordination and orders")
+  expect_categories("NJLEA0487", "three counts of 3:1.1", c("Abuse of authority", "Untruthfulness and falsification"), how = "starts")
+  # Traffic enforcement is not vehicles and driving
+  expect_categories("NJLEA0190", "traffic enforcement and control-motor vehicle stops", "Neglect of duty and performance", how = "contains")
+  # Evidence: destruction and tampering are falsification
+  expect_categories("NJLEA0048", "cjis protocol, destruction of evidence, conduct unbecoming",
+                    c("Computers and confidential information", "Untruthfulness and falsification"))
+  expect_categories("NJLEA0301", "tampering with physical evidence", c("Criminal conduct", "Untruthfulness and falsification"))
+  # Conducted energy devices are weapons
+  expect_categories("NJLEA0296", "conducted energy devices;",
+                    c("Firearms and weapons", "Insubordination and orders", "Neglect of duty and performance"), how = "starts")
+  # The Juvenile Justice Commission's HR 19.7 codes are not NJ DOC's HRB codes (its C9 is falsification)
+  expect_categories("NJLEA0539", "6. conduct unbecoming a public employee 12. other sufficient cause violation of h-19.7 c9",
+                    "Untruthfulness and falsification", how = "starts")
+  # A heading naming a failing of duty is neglect of duty
+  expect_categories("NJLEA0538", "prohibited activity on duty, availabilty white on duty", "Neglect of duty and performance")
+  # N.J.A.C. cause (9)'s wording is not sexual misconduct
+  expect_categories("NJLEA0234", "insubordination conduct unbecoming a public employee discrimination that affects equal employment opportunity including sexual harassment",
+                    c("Harassment and discrimination", "Insubordination and orders"))
+})
