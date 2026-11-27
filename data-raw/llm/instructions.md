@@ -27,7 +27,8 @@ the charge text is about, from the fixed list below.
 
 # General charges and empty answers
 
-Many charges are only general: "Conduct unbecoming (a public employee)", "Standards of conduct",
+Many charges are only general: "Conduct unbecoming (a public employee)", "Unprofessional
+conduct" or "behavior", "Standards of conduct",
 "Violation of rules and regulations", "Obedience to laws (and regulations / orders)", "Code of
 ethics", "Other sufficient cause", "Inability to perform duties", "Misconduct", "Prohibited
 activity on duty", "Policy violation", NJ DOC's C11 ("Conduct unbecoming an employee"), E1
@@ -42,6 +43,8 @@ no cause ("4A:2-2.3(a)").
 
 - If the text has any specific topic, give only the specific topics. General charges add
   nothing.
+- A subject none of the topics covers (such as "Political activity") is general too: don't
+  stretch a topic to fit it.
 - If the text has no specific topic but has general charges, answer exactly
   ["General misconduct (unspecified)"]. A text that is only rule numbers or a cause-less citation
   is general: answer ["General misconduct (unspecified)"], not [].

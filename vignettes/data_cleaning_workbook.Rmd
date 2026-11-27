@@ -1360,12 +1360,16 @@ general_cause <- discipline_njac_cause$source_row[as.integer(discipline_njac_cau
 
 ### General charges and charges with no category
 
-Many charges are only general: `conduct unbecoming`, `standards of conduct`, `violation of
-rules and regulations`, `obedience to laws`, `other sufficient cause`, NJ DOC's general HRB codes
-(C11, D7, E1), `N.J.S.A. 40A:14-147` (the statute for disciplining police officers), or an
-agency's rule numbers with no wording (`PD RR: 3:2.2a; 6:2.24`). Such a charge, if it has no topic,
-gets the one fallback row "General misconduct (unspecified)". A charge with any topic never
-gets it.
+Many charges are only general: `conduct unbecoming`, `unprofessional conduct` (or behavior),
+`standards of conduct`, `violation of rules and regulations`, `obedience to laws`, `other
+sufficient cause`, NJ DOC's general HRB codes (C11, D7, E1), `N.J.S.A. 40A:14-147` (the statute
+for disciplining police officers), or an agency's rule numbers with no wording (`PD RR: 3:2.2a;
+6:2.24`). Such a charge, if it has no topic, gets the one fallback row "General misconduct
+(unspecified)". A charge with any topic never gets it.
+
+A few charges name a subject no topic covers. The fallback takes these too rather than adding a
+level for one or two actions: so far only the Passaic County Prosecutor's Office's `Political
+Activity` (one action, charged under its codes of ethics and policies).
 
 A charge with neither a topic nor general wording gets no row. These are placeholders, not
 charges (`Pending`, `None`, `Not charged`, `See description`), and a few others; they are
