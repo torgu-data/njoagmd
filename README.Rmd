@@ -121,13 +121,20 @@ actions |>
   count(njac_cause, name = "actions", sort = TRUE)
 ```
 
-The topics of the charges, from ```discipline_charge_category```. An action can have several;
-"General misconduct (unspecified)" is for charges that are only general, such as "Conduct
-unbecoming". Actions without charges have no rows:
+The topics of the charges, from ```discipline_charge_category```, with the share of actions
+that ended in termination. An action can have several topics, so the counts add up to more than
+the number of actions. "General misconduct (unspecified)" is for charges that are only general,
+such as "Conduct unbecoming". Actions without charges (all of 2020, and placeholders such as
+"Pending") have no rows:
 ```{r}
 actions |>
   inner_join(discipline_charge_category, by = "source_row") |>
-  count(charge_category, name = "actions", sort = TRUE)
+  summarize(
+    actions = n(),
+    share_terminated = round(mean(terminated, na.rm = TRUE), 2),
+    .by = charge_category
+  ) |>
+  arrange(desc(actions))
 ```
 
 ## Notes
@@ -161,8 +168,12 @@ Where ```discipline``` differs from the source:
   only the N.J.A.C. 4A:2-2.3 citations in them (and the numbered lists of two agencies that
   write the regulation's list without citing it), not the wording alone, since agencies use the
   same words for their own rules. ```discipline_charge_category``` reads all of the charge
-  text, by keyword and pattern, into this package's own list of topics; see its help page for
-  what each topic includes.
+  text into this package's own list of topics. Rules (keywords and patterns, in the vignette)
+  propose the topics, and every agency's distinct charge text was then reviewed: in 2026 the
+  rules' answers were compared with an independent reading by a language model, and each
+  disagreement was settled by hand. The reviewed answers ship with the package, in
+  ```system.file("extdata", "charge_category_ledger.csv", package = "njoagmd")```. See the table's help page for what each topic
+  includes.
 * **Agencies** are resolved to njlea's ```agency_id``` from the source's county and agency
   name. The source's spellings are in ```major_discipline_raw```, joined on ```source_row```.
 

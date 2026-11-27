@@ -180,28 +180,35 @@ actions |>
 #> 9 Discrimination that affects equal employment opportunity, including sexual harassment       1
 ```
 
-The topics of the charges, from `discipline_charge_category`. An action
-can have several; “General misconduct (unspecified)” is for charges that
-are only general, such as “Conduct unbecoming”. Actions without charges
-have no rows:
+The topics of the charges, from `discipline_charge_category`, with the
+share of actions that ended in termination. An action can have several
+topics, so the counts add up to more than the number of actions.
+“General misconduct (unspecified)” is for charges that are only general,
+such as “Conduct unbecoming”. Actions without charges (all of 2020, and
+placeholders such as “Pending”) have no rows:
 
 ``` r
 actions |>
   inner_join(discipline_charge_category, by = "source_row") |>
-  count(charge_category, name = "actions", sort = TRUE)
-#> # A tibble: 23 × 2
-#>    charge_category                         actions
-#>    <fct>                                     <int>
-#>  1 Neglect of duty and performance             753
-#>  2 Attendance and leave                        675
-#>  3 General misconduct (unspecified)            398
-#>  4 Insubordination and orders                  244
-#>  5 Criminal conduct                            227
-#>  6 Untruthfulness and falsification            222
-#>  7 Equipment and property                      120
-#>  8 Vehicles and driving                        120
-#>  9 Alcohol and drugs                           118
-#> 10 Off-duty conduct and outside employment      85
+  summarize(
+    actions = n(),
+    share_terminated = round(mean(terminated, na.rm = TRUE), 2),
+    .by = charge_category
+  ) |>
+  arrange(desc(actions))
+#> # A tibble: 23 × 3
+#>    charge_category                         actions share_terminated
+#>    <fct>                                     <int>            <dbl>
+#>  1 Neglect of duty and performance             724             0.1 
+#>  2 Attendance and leave                        670             0.07
+#>  3 General misconduct (unspecified)            407             0.19
+#>  4 Insubordination and orders                  256             0.11
+#>  5 Untruthfulness and falsification            226             0.29
+#>  6 Criminal conduct                            219             0.36
+#>  7 Alcohol and drugs                           121             0.22
+#>  8 Equipment and property                      117             0.11
+#>  9 Vehicles and driving                        117             0.11
+#> 10 Off-duty conduct and outside employment      88             0.13
 #> # ℹ 13 more rows
 ```
 
@@ -235,16 +242,21 @@ the build script. Where `discipline` differs from the source:
   mis-encoded apostrophe), and in four NJ DOC rows from 2020 a `--` that
   stood for every space is replaced. Words are never changed. Some
   descriptions read oddly because OAG replaced “you” with “the officer”
-  mechanically (`The   officerfailed`, `the officer r post`); they are
+  mechanically (`The officerfailed`, `the officer r post`); they are
   left as published.
 - **Charges** are kept as text in `sustained_charges`.
   `discipline_njac_cause` reads only the N.J.A.C. 4A:2-2.3 citations in
   them (and the numbered lists of two agencies that write the
   regulation’s list without citing it), not the wording alone, since
   agencies use the same words for their own rules.
-  `discipline_charge_category` reads all of the charge text, by keyword
-  and pattern, into this package’s own list of topics; see its help page
-  for what each topic includes.
+  `discipline_charge_category` reads all of the charge text into this
+  package’s own list of topics. Rules (keywords and patterns, in the
+  vignette) propose the topics, and every agency’s distinct charge text
+  was then reviewed: in 2026 the rules’ answers were compared with an
+  independent reading by a language model, and each disagreement was
+  settled by hand. The reviewed answers ship with the package, in
+  `system.file("extdata", "charge_category_ledger.csv", package = "njoagmd")`.
+  See the table’s help page for what each topic includes.
 - **Agencies** are resolved to njlea’s `agency_id` from the source’s
   county and agency name. The source’s spellings are in
   `major_discipline_raw`, joined on `source_row`.
