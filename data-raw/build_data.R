@@ -1049,6 +1049,12 @@ if (nrow(new_texts)) {
   message(nrow(new_texts), " charge texts are not in the ledger yet (the rules' answer is used):")
   print(count(new_texts, rules, sort = TRUE), n = Inf)
 }
+# Ledger rows whose text is no longer in the data are kept (a text can return); count them.
+gone <- anti_join(ledger, ledger_texts, by = c("agency_id", "sustained_charges"))
+if (nrow(gone)) {
+  message(nrow(gone), " ledger rows match no charge text in this file (kept): ",
+          paste(names(table(gone$source)), table(gone$source), collapse = ", "))
+}
 
 discipline_charge_category <- by_rules |>
   mutate(answer = case_when(
