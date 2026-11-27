@@ -9,6 +9,9 @@ instructions.md; sends each text's agency name and charge text, never the rules'
     python classify.py fetch <batch_id>            # wait for the batch, write out/llm_<batch_id>.csv
     python classify.py compare out/llm_<id>.csv    # compare with the rules: out/compare_<id>.csv
 
+submit keeps a copy of the texts it sends as out/texts_<batch_id>.csv, which compare and
+merge_ledger.R read (texts.csv may have been re-exported since).
+
 Run from data-raw/llm/. Credentials: ANTHROPIC_API_KEY, or an `ant auth login` profile.
 """
 
@@ -122,7 +125,12 @@ def cmd_submit(args):
     OUT.mkdir(exist_ok=True)
     with open(OUT / "batches.txt", "a", encoding="utf-8") as f:
         f.write(f"{batch.id}\t{len(requests)}\t{time.strftime('%Y-%m-%d %H:%M')}\n")
+    with open(OUT / f"texts_{batch.id}.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
     print(f"Submitted {len(requests)} requests: batch {batch.id}")
+    print(f"The texts sent are in out/texts_{batch.id}.csv")
 
 
 def cmd_fetch(args):
@@ -175,7 +183,13 @@ def split(s):
 
 
 def cmd_compare(args):
-    texts = {r["id"]: r for r in read_texts()}
+    # The texts this batch was sent (kept by submit), or texts.csv for batches before that.
+    sent = Path(args.llm_csv).with_name(Path(args.llm_csv).name.replace("llm_", "texts_", 1))
+    if sent.exists():
+        with open(sent, newline="", encoding="utf-8") as f:
+            texts = {r["id"]: r for r in csv.DictReader(f)}
+    else:
+        texts = {r["id"]: r for r in read_texts()}
     with open(args.llm_csv, newline="", encoding="utf-8") as f:
         llm = [r for r in csv.DictReader(f)]
     rows, by_cat = [], Counter()
