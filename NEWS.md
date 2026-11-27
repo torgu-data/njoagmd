@@ -1,4 +1,4 @@
-# njoagmd (development version)
+# njoagmd 0.2.0
 
 * New table `discipline_njac_cause`: where an action's charges cite N.J.A.C. 4A:2-2.3(a),
   the general causes for discipline they cite, one row per action and cause, as a factor of
