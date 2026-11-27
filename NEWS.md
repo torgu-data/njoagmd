@@ -12,6 +12,16 @@
   `discipline$sustained_charges`, including the N.J.A.C. causes and New Jersey statutes cited;
   2,500 of the 2,520 actions with charges have at least one row. See the vignette's section
   "Charge categories".
+* The charge categories come from a reviewed ledger of each agency's distinct charge texts
+  (1,707), shipped with the package as `extdata/charge_category_ledger.csv`. Rules propose the
+  topics. In 2026 their answers were compared with an independent reading by a language model,
+  and each disagreement was settled by hand: by a rule change, or by a manual answer with a note
+  (31 texts). See `?discipline_charge_category` and the vignette's section "The reviewed
+  ledger".
+* `discipline` and `major_discipline_raw` are unchanged: this release is built from the same
+  source file as 0.1.0.
+* For maintainers, `data-raw/` has the tools and a runbook ("Updating to a new OAG file" in
+  `data-raw/README.md`) for rebuilding from a new OAG file.
 
 # njoagmd 0.1.0
 
